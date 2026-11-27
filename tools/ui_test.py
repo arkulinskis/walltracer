@@ -126,8 +126,9 @@ def main():
     out = pathlib.Path(tempfile.mkdtemp(prefix=KEY + "-ui-"))
     failed = False
     only = args[args.index("--only") + 1] if "--only" in args else None  # e.g. --only a11y.js
-    for script, window in (("smoke.js", "1280,1000"), ("a11y.js", "1280,1000"), ("design.js", "1280,1000"), ("design.js", "390,844")):
-        if only and script != only:
+    for script, window in (("smoke.js", "1280,1000"), ("a11y.js", "1280,1000"), ("design.js", "1280,1000"), ("design.js", "390,844"),
+                           ("lifetime.js", "1280,1000")):
+        if (only and script != only) or (not only and script == "lifetime.js"):  # lifetime.js: only with --only
             continue
         text = drive(script, window, out / (script.replace(".js", "") + ("-phone" if window.startswith("390") else "")))
         res = result(text)

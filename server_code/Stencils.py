@@ -48,6 +48,19 @@ def _stencil(r, admin=False):
     return d
 
 
+FREE_STENCILS = 3   # lifetime access (Lifetime.py): free people trace these once the gate is on
+
+
+def free_ids(stencils):
+    """The free stencils: the first 3 easy ones (not Templates) in display order, the Studio's starters.
+    stencils = dicts with id, level, category (as list_stencils gives them). Same rule in client_code/wt.py."""
+    return [s["id"] for s in stencils if s.get("level") == "Easy" and s.get("category") != "Templates"][:FREE_STENCILS]
+
+
+def free_stencil_ids():
+    return free_ids([_stencil(r) for r in app_tables.stencils.search(tables.order_by("order"), published=True)])
+
+
 @anvil.server.callable
 def list_stencils():
     """The public library (published stencils), in display order."""

@@ -102,13 +102,43 @@ def confetti():
 
 
 # ---------------------------------------------------------------- engine dialogs that stay JavaScript
+FREE_UPLOADS, FREE_STENCILS = 1, 3   # lifetime access (lifetime.py): limits once the gate is on; server: Projects.py
+
+
+def free_stencil_ids(stencils):
+    """The free stencils: the first 3 easy ones (not Templates) in list order (= Stencils.free_ids on the server)."""
+    return [s["id"] for s in stencils if s.get("level") == "Easy" and s.get("category") != "Templates"][:FREE_STENCILS]
+
+
+def may_upload():
+    """Lifetime gate for your own picture: always True while unlocked (and with the gate off); else the first is free."""
+    from . import lifetime
+    if lifetime.unlocked():
+        return True
+    d = store("list") or {}
+    own = [p for p in (d.get("projects") or []) + (d.get("device") or []) if (p.get("source") or "upload") == "upload"]
+    return len(own) < FREE_UPLOADS or lifetime.gate("Unlimited own pictures")
+
+
+def may_use_stencil(stencil, stencils):
+    from . import lifetime
+    if lifetime.unlocked() or stencil.get("id") in free_stencil_ids(stencils):
+        return True
+    return lifetime.gate("Every stencil")
+
+
 def pick_and_create(file=None):
     """Choose a picture (or use a dropped File) and create a project from it. Returns the project or None."""
+    if not may_upload():
+        return None
     return attempt(WT.pickAndCreate(file) if file is not None else WT.pickAndCreate())
 
 
 def lettering():
     """The lettering maker (a live canvas preview; WT.letteringModal). Returns the new project or None."""
+    from . import lifetime
+    if not lifetime.gate("Lettering maker"):
+        return None
     return attempt(WT.letteringModal(), quiet=True)
 
 

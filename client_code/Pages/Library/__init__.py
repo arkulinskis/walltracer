@@ -55,6 +55,8 @@ class Library(LibraryTemplate):
 
     def preview(self, stencil):
         if alert(StencilPreview(stencil=stencil), buttons=[], large=True, role="app-dialog", dismissible=True) == "use":
+            if not wt.may_use_stencil(stencil, self.all):
+                return
             p = wt.store("create", {"stencil_id": stencil["id"], "title": stencil.get("title")})
             if p:
                 state.toast("Added to your studio", "ok")

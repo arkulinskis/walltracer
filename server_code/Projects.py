@@ -10,7 +10,10 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
+from . import Lifetime
 from . import Stencils
+
+FREE_UPLOADS = 1   # lifetime access: free people trace one picture of their own once the gate is on
 
 MAX_PROJECTS = 80
 LOOKS = ("photo", "lines", "outline", "zones", "shapes", "stencil")
@@ -144,6 +147,8 @@ def create_project(data):
         st = C.row_by_id(app_tables.stencils, data.get("stencil_id"))
         if st is None or not st["published"]:
             return C.fail("That stencil isn't in the library any more.")
+        if not Lifetime.unlocked(me) and st.get_id() not in Stencils.free_stencil_ids():
+            return C.fail(Lifetime.LOCKED_MESSAGE)
         image, thumb, w, h, source = st["image"], st["thumb"], st["width_px"], st["height_px"], "stencil:" + (st["key"] or "")
         if not data.get("settings"):
             settings = clean_settings({"look": "lines", "width_cm": st["cm"] or 100})
@@ -160,6 +165,11 @@ def create_project(data):
         if not (8 <= w <= 8000 and 8 <= h <= 8000):
             return C.fail("That picture's size looks wrong. Try another picture.")
         source = C.text(data.get("source"), 40) or "upload"
+        if not Lifetime.unlocked(me):
+            if source == "lettering":
+                return C.fail(Lifetime.LOCKED_MESSAGE)
+            if source == "upload" and len(app_tables.projects.search(user=me, source="upload")) >= FREE_UPLOADS:
+                return C.fail(Lifetime.LOCKED_MESSAGE)
     stamp = C.now()
     r = app_tables.projects.add_row(user=me, title=title, image=image, thumb=thumb, width_px=w, height_px=h, settings=settings,
                                     done=clean_done(data.get("done")), minutes=float(_count(data.get("minutes"))),

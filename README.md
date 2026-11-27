@@ -59,6 +59,20 @@ For DIY muralists, parents painting a kid's room, sign painters, and anyone hang
 - **Users:** search, make admin, disable an account.
 - **Demo data:** four demo painters and seven illustrated Showcase walls so the app never looks empty; remove or reload it.
 
+## Lifetime access ($34)
+
+Off until the App Secret `stripe_secret_key` is set: until then everything stays free, with no prices or locks.
+Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`. Code: `server_code/Lifetime.py` + `lifetime_config.py`,
+`client_code/lifetime.py`, `Dialogs/LifetimeOffer` + `LifetimeSales` (Admin -> Overview -> "Lifetime sales ($34)").
+
+- **Free:** the 3 starter stencils (the first 3 easy ones, not Templates, as on the Studio page), one picture of your
+  own, and every tracing tool (grid, vector lines, projector, mock-up, print).
+- **Paid (once):** unlimited own pictures (`wt.may_upload`, server `Projects.create_project` counts `source="upload"`),
+  the whole stencil library (`wt.may_use_stencil` in Library, server `Stencils.free_stencil_ids`), the lettering
+  maker (`wt.lettering`, server refuses `source="lettering"`).
+- Buy: Profile -> "Lifetime access" (shown only when the gate is on).
+
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/walltracer`.
