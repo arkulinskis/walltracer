@@ -672,7 +672,7 @@
     }
     /* Focus music while you trace: lo-fi tracks streamed by ArkMusic (web/pages/_arkmusic.html). Off until you
        press Music (remembered in this browser); it keeps playing inside the headset. */
-    var MUSIC = ['cosmic', 'bright-road', 'toulouse', 'high-notes'];
+    var MUSIC = ['cosmic', 'bright-road', 'toulouse', 'high-notes', 'a-moment', 'coming-home', 's-equals-zero'];
     function musicOn() { return !!UI.store.get('trace_music', false); }
     function tipsOn() { return UI.store.get('trace_tips', true) !== false; }
     function syncMusic() {
