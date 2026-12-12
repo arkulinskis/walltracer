@@ -473,7 +473,16 @@
   }
   function dAll() { return tx('readonly', function (st) { return st ? st.getAll() : { result: Object.keys(MEM).map(function (k) { return MEM[k]; }) }; }).then(function (r) { return r || []; }); }
   function dGet(id) { return tx('readonly', function (st) { return st ? st.get(id) : { result: MEM[id] }; }); }
-  function dPut(rec) { return tx('readwrite', function (st) { if (st) st.put(rec); else MEM[rec.id] = rec; return { result: rec }; }); }
+  var memWarned = false;
+  function dPut(rec) { return tx('readwrite', function (st) {
+    if (st) st.put(rec);
+    else {
+      MEM[rec.id] = rec;
+      // no IndexedDB (private window, blocked storage): it only lives in this tab, so say so instead of looking saved
+      if (!memWarned) { memWarned = true; UI.toast('This browser will not keep pictures on this device, so they are gone after a reload. Sign in to save them to your account.', 'error'); }
+    }
+    return { result: rec };
+  }); }
   function dDel(id) { return tx('readwrite', function (st) { if (st) st.delete(id); else delete MEM[id]; return { result: true }; }); }
   function summary(rec) { var o = {}; Object.keys(rec).forEach(function (k) { if (k !== 'image') o[k] = rec[k]; }); return o; }
   function nowIso() { return new Date().toISOString(); }

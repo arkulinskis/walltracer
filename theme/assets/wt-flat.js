@@ -444,7 +444,7 @@
         UI.confirm({ title: 'Remove the wall photo?', text: 'It is only in this browser, so it is gone for good.', ok: 'Remove', danger: true }).then(function (yes) {
           if (!yes) return;
           photo = null; st.q = null; save();
-          photoOp('delete', id).catch(function () {}).then(layout);
+          photoOp('delete', id).catch(function () { UI.toast('The photo could not be removed from this browser. Try again, or clear the data saved for this site.', 'error'); }).then(layout);
         });
       }
     });

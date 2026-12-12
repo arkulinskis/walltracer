@@ -85,7 +85,7 @@ def _clean_meta(data):
     try:
         cm = max(5, min(1000, int(float(data.get("cm") or 100))))
     except (TypeError, ValueError):
-        cm = 100
+        return None, "Give the size as a number of centimetres."
     return {"title": title, "category": category, "level": level, "cm": cm, "blurb": C.text(data.get("blurb"), 400),
             "credit": C.text(data.get("credit"), 120)}, None
 

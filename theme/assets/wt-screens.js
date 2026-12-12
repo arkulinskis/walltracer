@@ -233,7 +233,7 @@
       ready: ready,
       destroy: function () {
         alive = false; window.removeEventListener('resize', onResize);
-        if (pending) { clearTimeout(saveT); WT.store.update(P.id, pending).catch(function () {}); }
+        if (pending) { clearTimeout(saveT); WT.store.update(P.id, pending).catch(function (e) { UI.toast('Your last change was not saved: ' + ((e && e.message) || e), 'error'); }); }
       }
     };
   });
@@ -1561,7 +1561,7 @@
       var s = { width_cm: Math.round(S.width_cm * 10) / 10, rot: Math.round(S.rot * 10) / 10, opacity: S.opacity, look: S.look, grid: S.grid, marks: S.marks, blink: S.blink };
       var ns = st.newSession && mins >= 0.05;
       if (ns) st.newSession = false;
-      return WT.store.log(P.id, Math.round(mins * 100) / 100, P.done || [], ns, s).catch(function () {});
+      return WT.store.log(P.id, Math.round(mins * 100) / 100, P.done || [], ns, s).catch(function (e) { console.warn('WallTracer: progress not logged', e); });
     }
 
     /* ================================================================== intro + summary screens */
