@@ -451,10 +451,9 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil.
-    Hide it with one button to check your lines.
-  logo_img: asset:icon-512.png
-  title: 'WallTracer: trace any picture onto your wall in VR'
+  description: "Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil. Hide it with one button to check your lines."
+  logo_img: "asset:icon-512.png"
+  title: "WallTracer: trace any picture onto your wall in VR"
 name: WallTracer
 native_deps:
   head_html: |
