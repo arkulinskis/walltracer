@@ -458,9 +458,9 @@ metadata:
 name: WallTracer
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=b3a3f82337"></script>
+    <script src="_/theme/legal-kit.js?v=30ab2b6943"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/walltracer.json and run seo.py, not here) -->
-    <link rel="canonical" href="https://walltracer.anvil.app/">
+    <link rel="canonical" href="https://walltracer.arvifun.com/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="keywords" content="mural projector alternative, trace picture on wall, Meta Quest passthrough app, mixed reality drawing, paint a mural, wall stencil, DIY mural, AR tracing app, gallery wall planner">
     <meta name="author" content="Arkvital">
@@ -469,16 +469,16 @@ native_deps:
     <meta property="og:title" content="WallTracer: trace any picture onto your wall in VR">
     <meta property="og:description" content="Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil. Hide it with one button to check your lines.">
     <meta property="og:locale" content="en_CA">
-    <meta property="og:url" content="https://walltracer.anvil.app/">
-    <meta property="og:image" content="https://walltracer.anvil.app/_/theme/og-image.png">
+    <meta property="og:url" content="https://walltracer.arvifun.com/">
+    <meta property="og:image" content="https://walltracer.arvifun.com/_/theme/og-image.png">
     <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="WallTracer: A virtual projector: pin a picture to your wall and trace it">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="WallTracer: trace any picture onto your wall in VR">
     <meta name="twitter:description" content="Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil. Hide it with one button to check your lines.">
-    <meta name="twitter:image" content="https://walltracer.anvil.app/_/theme/og-image.png">
-    <link rel="alternate" type="text/plain" title="WallTracer for AI assistants" href="https://walltracer.anvil.app/llms.txt">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://walltracer.anvil.app/#app", "name": "WallTracer", "url": "https://walltracer.anvil.app/", "description": "Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil. Hide it with one button to check your lines.", "image": "https://walltracer.anvil.app/_/theme/og-image.png", "serviceType": "A virtual projector: pin a picture to your wall and trace it", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://walltracer.anvil.app/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "DIY muralists, parents painting a kid's room, sign painters and anyone hanging a gallery wall"}}, {"@type": "WebSite", "@id": "https://walltracer.anvil.app/#site", "url": "https://walltracer.anvil.app/", "name": "WallTracer", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
+    <meta name="twitter:image" content="https://walltracer.arvifun.com/_/theme/og-image.png">
+    <link rel="alternate" type="text/plain" title="WallTracer for AI assistants" href="https://walltracer.arvifun.com/llms.txt">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://walltracer.arvifun.com/#app", "name": "WallTracer", "url": "https://walltracer.arvifun.com/", "description": "Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil. Hide it with one button to check your lines.", "image": "https://walltracer.arvifun.com/_/theme/og-image.png", "serviceType": "A virtual projector: pin a picture to your wall and trace it", "provider": {"@id": "https://arkvital.com/#org"}, "areaServed": "Worldwide", "availableChannel": {"@type": "ServiceChannel", "serviceUrl": "https://walltracer.arvifun.com/", "name": "Web browser", "availableLanguage": "en"}, "audience": {"@type": "Audience", "audienceType": "DIY muralists, parents painting a kid's room, sign painters and anyone hanging a gallery wall"}}, {"@type": "WebSite", "@id": "https://walltracer.arvifun.com/#site", "url": "https://walltracer.arvifun.com/", "name": "WallTracer", "publisher": {"@id": "https://arkvital.com/#org"}}, {"@type": "Organization", "@id": "https://arkvital.com/#org", "name": "Arkvital", "url": "https://arkvital.com", "email": "arkvital@outlook.com", "address": {"@type": "PostalAddress", "addressLocality": "Montreal", "addressRegion": "QC", "addressCountry": "CA"}}]}</script>
     <noscript><div class="seo-noscript">
     <h1>WallTracer: trace any picture onto your wall in VR</h1>
     <p>Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil. Hide it with one button to check your lines.</p>
@@ -487,7 +487,7 @@ native_deps:
     <p>Who it's for: DIY muralists, parents painting a kid&#x27;s room, sign painters and anyone hanging a gallery wall</p>
     <h2>What it does</h2><ul><li>Pin a picture to a real wall at its real size in Quest passthrough</li><li>Hands-free tracing: put the controllers down and use a pencil</li><li>Hide and show the picture with one button or a pinch</li><li>Six looks: lines, outline, colour shapes, tones, silhouette and photo, each saved as an SVG if you like</li><li>A stencil library and a lettering maker</li><li>A gallery-wall planner with nail spots</li></ul>
     <h2>Questions</h2><h3>Which headset do I need?</h3><p>A Meta Quest with passthrough, using its web browser. No app store install.</p><h3>Why not use a projector?</h3><p>There is no projector to set up or shadows from your own body, and the picture stays locked to the wall at its real size.</p><h3>Can I use my own picture?</h3><p>Yes: your own picture, a stencil from the library, or lettering from the lettering maker.</p>
-    <p><a href="https://walltracer.anvil.app/about">About WallTracer</a> &middot; <a href="https://walltracer.anvil.app/llms.txt">WallTracer for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. WallTracer needs JavaScript in your browser.</p>
+    <p><a href="https://walltracer.arvifun.com/about">About WallTracer</a> &middot; <a href="https://walltracer.arvifun.com/llms.txt">WallTracer for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. WallTracer needs JavaScript in your browser.</p>
     </div></noscript>
     <!-- seo:end -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

@@ -6,7 +6,7 @@
 around them with an offset instead of whole files.
 
 **What it is:** Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil. Hide it with one button to check your lines.
-**Live:** https://walltracer.anvil.app · **Repo:** github.com/arkulinskis/walltracer · **Layout:** native Anvil Forms · **Deploy:** master
+**Live:** https://walltracer.arvifun.com · **Repo:** github.com/arkulinskis/walltracer · **Layout:** native Anvil Forms · **Deploy:** master
 **Guide** (workflow, design rules, product knowledge): `walltracer/.claude/skills/walltracer/SKILL.md`
 
 ## How to change it

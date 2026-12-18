@@ -303,7 +303,7 @@
     out.push('<?xml version="1.0" encoding="UTF-8"?>');
     out.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + r2(wcm) + 'cm" height="' + r2(hcm) + 'cm" viewBox="0 0 ' + W + ' ' + H + '">');
     out.push('<title>' + String(title || 'WallTracer picture').replace(/[<>&"]/g, '') + '</title>');
-    out.push('<desc>Made with WallTracer (walltracer.anvil.app), look: ' + WT.lookLabel(s.look) + '</desc>');
+    out.push('<desc>Made with WallTracer (walltracer.arvifun.com), look: ' + WT.lookLabel(s.look) + '</desc>');
     if (s.look === 'shapes') {
       geo.fills.forEach(function (f) { out.push('<path fill="rgb(' + f.rgb.join(',') + ')" d="' + toD(f.cmds) + '"/>'); });
     } else {

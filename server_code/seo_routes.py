@@ -58,7 +58,7 @@ SEO = {
    "Yes: your own picture, a stencil from the library, or lettering from the lettering maker."
   ]
  ],
- "site": "https://walltracer.anvil.app",
+ "site": "https://walltracer.arvifun.com",
  "updated": "2026-11-17",
  "icon": "icon-512.png",
  "colors": {
