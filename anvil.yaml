@@ -451,9 +451,10 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: "Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil. Hide it with one button to check your lines."
-  logo_img: "asset:icon-512.png"
-  title: "WallTracer: trace any picture onto your wall in VR"
+  description: Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil.
+    Hide it with one button to check your lines.
+  logo_img: asset:icon-512.png
+  title: 'WallTracer: trace any picture onto your wall in VR'
 name: WallTracer
 native_deps:
   head_html: |
@@ -519,7 +520,7 @@ native_deps:
     <script src="_/theme/wt-kit.js?v=52999edbda"></script>
     <script src="_/theme/wt.js?v=048612f2a0"></script>
     <script src="_/theme/imagetracer.js?v=4c966c169d"></script>
-    <script src="_/theme/wt-vector.js?v=71d0968f05"></script>
+    <script src="_/theme/wt-vector.js?v=016f26341a"></script>
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
     <script src="_/theme/wt-screens.js?v=11ab808458"></script>
     <script src="_/theme/wt-flat.js?v=4580af9c0e"></script>

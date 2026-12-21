@@ -4,9 +4,9 @@ from ._anvil_designer import LandingTemplate
 from ... import state
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
-YT_VIDEO = "TavbKRtrFuw"
+YT_VIDEO = "E2BxlTugBdE"
 # The step-by-step how-to video (APP_MAKER/youtube/watch_both.py), the second frame in the Watch section.
-YT_HOWTO = "Cjwdfrm3BHI"
+YT_HOWTO = "3LTQFqJTfTM"
 
 
 class Landing(LandingTemplate):
