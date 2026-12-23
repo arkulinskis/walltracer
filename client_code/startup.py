@@ -4,8 +4,10 @@ import anvil.server
 
 from . import legal, router, state, wt
 from . import session_guard
+from . import visit_count
 
 session_guard.start()  # an expired server session reloads quietly instead of "Session expired, refresh now"
+visit_count.start()  # +1 on today's visits after 10 seconds; nothing about the visitor is kept
 
 LEGAL_THEME = {"accent": "#c4552d"}  # colours for the Privacy & Terms page (match --c-brand in app.css)
 
