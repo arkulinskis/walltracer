@@ -59,7 +59,96 @@ SEO = {
   ]
  ],
  "site": "https://walltracer.arvifun.com",
- "updated": "2026-12-18",
+ "guides": [
+  {
+   "path": "/how-to-trace-a-picture-on-a-wall",
+   "title": "How to trace a picture onto a wall: 4 methods compared",
+   "description": "Grid, projector, transfer paper or a VR headset? How to get a drawing onto a wall at the right size, with the pros and cons of each method.",
+   "intro": [
+    "The hardest part of a mural is often the first hour: getting the drawing onto the wall, straight and at the right size. There are four common ways to do it."
+   ],
+   "sections": [
+    {
+     "h2": "The four methods",
+     "paras": [],
+     "table": {
+      "head": [
+       "Method",
+       "You need",
+       "Good for",
+       "Watch out for"
+      ],
+      "rows": [
+       [
+        "Grid",
+        "Ruler, pencil, patience",
+        "Any size, no equipment",
+        "Slow, and errors add up"
+       ],
+       [
+        "Projector",
+        "A projector and a dark room",
+        "Large pictures",
+        "Your own shadow, and a tilted picture if it is not square to the wall"
+       ],
+       [
+        "Transfer paper",
+        "A full-size print, carbon or chalk",
+        "Small, precise designs and lettering",
+        "Large prints need joining"
+       ],
+       [
+        "Headset with passthrough",
+        "A Meta Quest",
+        "Any wall, in normal light",
+        "You wear a headset while you draw"
+       ]
+      ]
+     }
+    },
+    {
+     "h2": "Prepare the wall",
+     "paras": [
+      "Wash it, let it dry and fill any holes. Rough plaster eats fine detail, so choose a simpler picture for it. Mark the centre of the design at eye level and check it with a spirit level."
+     ]
+    },
+    {
+     "h2": "Prepare the picture",
+     "paras": [
+      "You trace lines, not photos. Turn the picture into clear outlines first and remove small details you could not paint anyway. Stand back and look at it at arm's length on a phone: if you can read it there, it will read on a wall."
+     ]
+    },
+    {
+     "h2": "Trace lightly",
+     "paras": [
+      "Use a hard pencil or a watercolour pencil close to the paint colour, and press lightly. Work from the top down so your hand does not smudge the lines, and step back every few minutes."
+     ]
+    },
+    {
+     "h2": "Tracing with a headset",
+     "paras": [
+      "WallTracer pins your picture to the real wall at its real size through a Meta Quest's passthrough, and locks it there. You put the controllers down and draw with a pencil. One button or a pinch hides the picture, so you can check your own lines. It opens in the headset's browser, with no app store install."
+     ]
+    }
+   ],
+   "faq": [
+    [
+     "Can I trace on a wall without a projector?",
+     "Yes: with a grid, transfer paper or a headset with passthrough. For one small design, transfer paper is the cheapest."
+    ],
+    [
+     "How do I stop the picture looking stretched?",
+     "Keep the width and height in proportion, and measure both on the wall before you draw. With a projector, point it straight at the wall."
+    ]
+   ]
+  }
+ ],
+ "hub": [
+  "ArviFun",
+  "https://arvifun.com/",
+  "Games, creative studios and apps for doing things together with friends and family."
+ ],
+ "updated": "2026-12-23",
  "icon": "icon-512.png",
  "colors": {
   "bg": "#efe9e1",
@@ -144,6 +233,8 @@ def llms_txt(o):
     pages = [[g["title"], g["path"]] for g in guides()] + list(s.get("pages") or [])
     if pages:  # more pages worth reading: [title, path]
         out += ["## Pages", ""] + ["- [%s](%s%s)" % (n, o, p) for n, p in pages] + [""]
+    for sec in s.get("hub_sections") or []:
+        out += ["## %s" % sec["name"], ""] + ["- [%s](%s): %s" % (n, u, d) for n, u, d in sec["apps"]] + [""]
     if s.get("same_as"):
         out += ["## %s elsewhere" % s["name"], ""] + ["- %s" % u for u in s["same_as"]] + [""]
     if s.get("keywords"):
@@ -315,9 +406,22 @@ Questions: <a href="mailto:arkvital@outlook.com">arkvital@outlook.com</a>. A sho
        "desc": e(s["description"]), "kw": e(", ".join(s.get("keywords", []))), "o": e(o), "icon": e(s.get("icon", "og-image.png")),
        "ld": _ld(o), "style": _style(), "title": e(s["title"]), "paras": paras, "who": who,
        "dis": ("<p>%s</p>" % e(s["disambiguation"])) if s.get("disambiguation") else "",
-       "guide_block": _guide_list(o) + "\n" if guides() else "",
+       "guide_block": (_guide_list(o) + "\n" if guides() else "") + _apps_list() + _hub_link(),
        "feat_block": ("<h2>What you can do</h2><ul>%s</ul>" % feats) if feats else "",
        "faq_block": ("<h2>Questions</h2>%s" % faq) if faq else ""}
+
+
+def _apps_list():
+    """Hub sites only (from portfolio.json): plain links to every app of the hub, so crawlers find them without JavaScript."""
+    e = html.escape
+    return "".join("<h2>%s</h2><ul>%s</ul>\n" % (e(sec["name"]), "".join(
+        '<li><a href="%s">%s</a>: %s</li>' % (e(u), e(n), e(d)) for n, u, d in sec["apps"])) for sec in SEO.get("hub_sections") or [])
+
+
+def _hub_link():
+    """Apps that belong to a hub (portfolio.json): one plain link back to it."""
+    h, e = SEO.get("hub"), html.escape
+    return '<p>%s is part of <a href="%s">%s</a>: %s</p>\n' % (e(SEO["name"]), e(h[1]), e(h[0]), e(h[2])) if h else ""
 
 
 def _guide_list(o, skip=None):
