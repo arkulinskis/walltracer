@@ -54,4 +54,6 @@ assert.equal(P.len(-10, 'cm').replace(/\u00a0/g, ' '), '-10 cm'); assert.equal(P
 // size hint: sofa 210 cm -> 140 to 157.5, shown as 140 to 160; an empty 400 cm wall -> 228.6 to 300, capped by the height (250 - 35 = 215 x aspect 1 = 215)
 let h = P.sizeHint({ w: 1600, h: 900, settings: { width_cm: 240, room: { wall_w: 400, wall_h: 250, furniture: 'sofa' } } }); assert.deepEqual([h.lo, h.hi, h.cm], [140, 160, 150]);
 h = P.sizeHint({ w: 500, h: 500, settings: { width_cm: 100, room: { wall_w: 400, wall_h: 250, furniture: 'none' } } }); assert.deepEqual([h.lo, h.hi], [215, 215]); assert.match(h.text, /about 215/);
+// height above furniture: a 90 cm high picture over an 84 cm sofa hangs with its middle at 84 + 20 + 45 = 149; a 60 cm one stays at eye level
+assert.equal(P.eyeLevel(90, 250, 84), 149); assert.equal(P.eyeLevel(60, 250, 84), 145); assert.equal(P.eyeLevel(135, 250, 84), 171.5); assert.equal(P.eyeLevel(60, 250), 145);
 console.log('ALL OK (wt-plan.js)');

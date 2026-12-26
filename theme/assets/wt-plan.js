@@ -35,7 +35,7 @@
     o.wall_w = num(r.wall_w, Math.max(360, Math.ceil((z.w + 60) / 10) * 10), 50, 3000);
     o.wall_h = num(r.wall_h, Math.max(250, Math.ceil((z.h + 40) / 10) * 10), 50, 1500);
     o.x = r.x == null ? o.wall_w / 2 : num(r.x, o.wall_w / 2, 0, o.wall_w);            // the picture's centre from the left corner
-    o.y = r.y == null ? PL.eyeLevel(z.h, o.wall_h) : num(r.y, 145, 0, o.wall_h);       // ... and from the floor
+    o.y = r.y == null ? PL.eyeLevel(z.h, o.wall_h, (PL.FURNITURE[r.furniture] || PL.FURNITURE.none).h) : num(r.y, 145, 0, o.wall_h);       // ... and from the floor
     o.person = [0, 110, 170].indexOf(+r.person) >= 0 && r.person != null ? +r.person : 170;
     o.furniture = PL.FURNITURE[r.furniture] ? r.furniture : 'none';
     o.light = ['morning', 'day', 'lamp'].indexOf(r.light) >= 0 ? r.light : 'day';
@@ -44,10 +44,11 @@
     o.marks = r.marks == null ? true : !!r.marks;
     return o;
   };
-  /* Where a picture usually hangs: its middle at 145 cm, moved when it would touch the floor or the ceiling. */
-  PL.eyeLevel = function (h, wallH) {
+  /* Where a picture usually hangs: its middle at 145 cm, higher when furniture stands below it (20 cm clear when that
+     fits), moved when it would touch the floor or the ceiling. */
+  PL.eyeLevel = function (h, wallH, below) {
     if (h >= wallH - 20) return wallH / 2;
-    return Math.max(h / 2 + 10, Math.min(wallH - h / 2 - 10, 145));
+    return Math.max(h / 2 + 10, Math.min(wallH - h / 2 - 10, Math.max(145, below ? below + 20 + h / 2 : 0)));
   };
   /* The gaps round the picture, in cm. Negative = it sticks out over that edge. hidden = how much of the picture's
      height the furniture (in the middle of the wall) covers, seen straight on. */
