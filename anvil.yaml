@@ -682,7 +682,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/icons.css?v=9c72f18e53">
     <link rel="stylesheet" href="_/theme/app.css?v=757fc43f81">
     <script src="_/theme/app-kit.js?v=be0fc81ea1"></script>
-    <script src="_/theme/wt-kit.js?v=52999edbda"></script>
+    <script src="_/theme/wt-kit.js?v=e7da4b2de5"></script>
     <script src="_/theme/wt.js?v=2dfb71eebd"></script>
     <script src="_/theme/imagetracer.js?v=4c966c169d"></script>
     <script src="_/theme/wt-vector.js?v=016f26341a"></script>
