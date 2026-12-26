@@ -1,20 +1,5 @@
 allow_embedding: false
 db_schema:
-  visit_days:
-    client: none
-    columns:
-    - admin_ui: {order: 0, width: 140}
-      name: day
-      type: string
-    - admin_ui: {order: 1, width: 120}
-      name: visits
-      type: number
-    - admin_ui: {order: 2, width: 120}
-      name: signed_in
-      type: number
-    indexes: []
-    server: full
-    title: Visits per day
   app_settings:
     client: none
     columns:
@@ -130,6 +115,63 @@ db_schema:
     indexes: []
     server: full
     title: Feedback
+  lifetime_purchases:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: user
+      target: users
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 220
+      name: email
+      type: string
+    - admin_ui:
+        order: 2
+        width: 110
+      name: status
+      type: string
+    - admin_ui:
+        order: 3
+        width: 90
+      name: amount
+      type: number
+    - admin_ui:
+        order: 4
+        width: 70
+      name: currency
+      type: string
+    - admin_ui:
+        order: 5
+        width: 200
+      name: session
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: payment_intent
+      type: string
+    - admin_ui:
+        order: 7
+        width: 180
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 8
+        width: 180
+      name: updated
+      type: datetime
+    - admin_ui:
+        order: 9
+        width: 220
+      name: note
+      type: string
+    indexes: []
+    server: full
+    title: Lifetime purchases
   projects:
     client: none
     columns:
@@ -465,6 +507,27 @@ db_schema:
     indexes: []
     server: full
     title: Users
+  visit_days:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 140
+      name: day
+      type: string
+    - admin_ui:
+        order: 1
+        width: 120
+      name: visits
+      type: number
+    - admin_ui:
+        order: 2
+        width: 120
+      name: signed_in
+      type: number
+    indexes: []
+    server: full
+    title: Visits per day
 metadata:
   description: Pin a picture to your real wall with your Quest headset, put the controllers down and trace it with a pencil.
     Hide it with one button to check your lines.
@@ -473,6 +536,8 @@ metadata:
 name: WallTracer
 native_deps:
   head_html: |
+    <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script src="_/theme/legal-kit.js?v=30ab2b6943"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/walltracer.json and run seo.py, not here) -->
     <link rel="canonical" href="https://walltracer.arvifun.com/">
