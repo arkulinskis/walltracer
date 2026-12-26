@@ -1,0 +1,27 @@
+---
+custom_component: true
+properties: []
+toolbox_item:
+  title: 3D room
+  group: WallTracer
+help_text: |
+  The room a picture hangs in at true size (theme/assets/wt-nd.js), with buttons for where you stand and the light.
+  load_project(id) for a project, load(dict) for an example or a shared link. Raises x-changed after every change.
+---
+<div class="rm-wrap">
+  <div class="rm-stage" anvil:dom-node="host"><p class="rm-wait" anvil:dom-node="wait">Hanging the picture…</p></div>
+  <div class="rm-bar" anvil:name="bar">
+    <div class="rm-group" role="group" aria-label="Where you stand">
+      <button type="button" data-view="door" anvil:on-dom:click="self.view_click">From the door</button>
+      <button type="button" data-view="front" anvil:on-dom:click="self.view_click">Whole wall</button>
+      <button type="button" data-view="seat" anvil:on-dom:click="self.view_click">Sitting down</button>
+      <button type="button" data-view="near" anvil:on-dom:click="self.view_click">Arm's length</button>
+      <button type="button" data-view="child" anvil:on-dom:click="self.view_click">Child's eyes</button>
+    </div>
+    <div class="rm-group" role="group" aria-label="Light">
+      <button type="button" data-light="day" anvil:on-dom:click="self.light_click"><i class="ic ic-sun" aria-hidden="true"></i>Daylight</button>
+      <button type="button" data-light="morning" anvil:on-dom:click="self.light_click">Low sun</button>
+      <button type="button" data-light="lamp" anvil:on-dom:click="self.light_click"><i class="ic ic-moon" aria-hidden="true"></i>Lamp at night</button>
+    </div>
+  </div>
+</div>

@@ -39,7 +39,8 @@
   /* ------------------------------------------------------------------ settings */
   WT.DEFAULTS = { look: 'lines', detail: 50, levels: 4, contrast: 0, brightness: 0, color: '#00e5ff', thickness: 2, halo: true, invert: false,
     mirror: false, rotate: 0, opacity: 0.85, grid: false, cols: 4, labels: true, marks: true, marks_hidden: true, width_cm: 100, unit: 'cm',
-    pencil: 'right', blink: 0, wall: '#f3efe8', rot: 0, smooth: true, trace: 'logo' };
+    pencil: 'right', blink: 0, wall: '#f3efe8', rot: 0, smooth: true, trace: 'logo',
+    room: {}, paint: {} };  // the room it hangs in and the paint list (wt-plan.js fills in the defaults)
   WT.settings = function (s) {
     var o = {};
     Object.keys(WT.DEFAULTS).forEach(function (k) { o[k] = s && s[k] != null ? s[k] : WT.DEFAULTS[k]; });

@@ -2,9 +2,10 @@ from anvil import *
 
 from ._anvil_designer import AdminTemplate
 from ... import state, wt
+from ...Dialogs.LifetimeSales import LifetimeSales
 from ...Dialogs.StencilForm import StencilForm
 
-TABS = ["overview", "showcase", "stencils", "feedback", "users", "demo"]
+TABS = ["overview", "showcase", "reports", "stencils", "feedback", "users", "demo"]
 
 
 class Admin(AdminTemplate):
@@ -18,9 +19,9 @@ class Admin(AdminTemplate):
         self._filter = "new"
         self._sc_filter = "pending"
         self.stencil_data = {"stencils": [], "categories": [], "levels": []}
-        parts = {"overview": self.overview_part, "showcase": self.showcase_part, "stencils": self.stencils_part,
+        parts = {"overview": self.overview_part, "showcase": self.showcase_part, "reports": self.reports_part, "stencils": self.stencils_part,
                  "feedback": self.feedback_part, "users": self.users_part, "demo": self.demo_part}
-        tabs = {"overview": self.tab_overview, "showcase": self.tab_showcase, "stencils": self.tab_stencils,
+        tabs = {"overview": self.tab_overview, "showcase": self.tab_showcase, "reports": self.tab_reports, "stencils": self.tab_stencils,
                 "feedback": self.tab_feedback, "users": self.tab_users, "demo": self.tab_demo}
         for name in TABS:
             parts[name].visible = name == self.tab
@@ -34,6 +35,7 @@ class Admin(AdminTemplate):
         self.s_users.text, self.s_admins.text = str(d["users"]), str(d["admins"])
         self.s_admins_label.text = "admin" if d["admins"] == 1 else "admins"
         self.s_feedback.text, self.s_pending.text = str(d["feedback_new"]), str(d["showcase_pending"])
+        self.s_reports.text = str(d["reports_new"])
         pr = d["projects"] or {}
         self.s_projects.text = str(pr.get("projects") or 0)
         self.s_minutes.text = wt.fmt_minutes(pr.get("minutes") or 0)
@@ -78,6 +80,21 @@ class Admin(AdminTemplate):
         if confirm("", title="Delete this post?", buttons=[("Cancel", False), ("Delete", True)], role="app-dialog"):
             if state.call("delete_showcase", post["id"]) is not None:
                 self._showcase()
+
+    # ---- reports about shared links and Showcase walls
+    def _reports(self):
+        d: dict = state.call("admin_reports") or {"reports": []}
+        self.reports_panel.items = [dict(r, host=self) for r in d["reports"]]
+        self.no_reports.visible = not d["reports"]
+
+    def close_report(self, report, take_down):
+        if state.call("admin_close_report", report["id"], take_down) is not None:
+            state.toast("Taken down" if take_down else "Left up", "ok")
+            self._reports()
+
+    @handle("lifetime_button", "click")
+    def lifetime_button_click(self, **event_args):
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
 
     # ---- the stencil library
     def _stencils(self):

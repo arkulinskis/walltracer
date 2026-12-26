@@ -47,6 +47,58 @@ SETTINGS: dict = {
 COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
+def _number(v, lo, hi):
+    """v as a number between lo and hi, or None when it isn't one."""
+    try:
+        n = float(v)
+    except (TypeError, ValueError):
+        return None
+    return None if n != n else round(max(lo, min(hi, n)), 2)
+
+
+def clean_room(v):
+    """The room a picture hangs in (theme/assets/wt-plan.js, WT.plan.room): only choices people made; the page adds the defaults."""
+    out: dict = {}
+    if not isinstance(v, dict):
+        return out
+    for key, lo, hi in (("wall_w", 50, 3000), ("wall_h", 50, 1500), ("x", 0, 3000), ("y", 0, 1500)):
+        n = _number(v.get(key), lo, hi)
+        if n is not None:
+            out[key] = n
+    for key, allowed in (("person", (0, 110, 170)), ("furniture", ("none", "sofa", "bed", "sideboard")),
+                         ("light", ("morning", "day", "lamp")), ("show", ("painted", "paints", "lines"))):
+        if v.get(key) in allowed and v.get(key) is not None:
+            out[key] = v[key]
+    for key in ("bare", "marks"):
+        if isinstance(v.get(key), bool):
+            out[key] = v[key]
+    return out
+
+
+def clean_paint(v):
+    """The paint list's choices (WT.plan.paint): how many colours, coats, coverage in m2 per litre, spare %, which colours stay
+    bare wall, their names. Colours are kept by their hex value."""
+    out: dict = {}
+    if not isinstance(v, dict):
+        return out
+    for key, lo, hi in (("n", 2, 12), ("coats", 1, 5), ("cover", 1, 30), ("extra", 0, 100)):
+        n = _number(v.get(key), lo, hi)
+        if n is not None:
+            out[key] = n
+    if isinstance(v.get("base"), bool):
+        out["base"] = v["base"]
+    for key in ("skip", "names"):
+        d = v.get(key)
+        if isinstance(d, dict):
+            good = [(k.lower(), x) for k, x in list(d.items())[:60] if isinstance(k, str) and COLOR.match(k)]
+            out[key] = {k: (bool(x) if key == "skip" else C.text(x, 60)) for k, x in good}
+    return out
+
+
+SETTINGS["room"] = ({}, clean_room)
+SETTINGS["paint"] = ({}, clean_paint)
+
+
 def clean_settings(raw, base=None):
     """Merge `raw` over `base` (or the defaults), keeping only known keys with sane values."""
     out = {k: v[0] for k, v in SETTINGS.items()}
@@ -58,7 +110,9 @@ def clean_settings(raw, base=None):
         if k not in SETTINGS:
             continue
         default, rule = SETTINGS[k]
-        if rule is bool:
+        if callable(rule) and rule is not bool:
+            out[k] = rule(v)
+        elif rule is bool:
             out[k] = bool(v)
         elif rule == "color":
             if isinstance(v, str) and COLOR.match(v):
@@ -238,6 +292,8 @@ def duplicate_project(project_id):
 def delete_project(project_id):
     me, r = _mine(project_id)
     if r is not None:
+        for link in app_tables.share_links.search(project=r):   # its shared links stop working with it
+            link.delete()
         r.delete()
     return C.ok()
 

@@ -1,0 +1,41 @@
+<anvil-form layout="WallTracer.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pn-page">
+      <div class="ed-top">
+        <a class="ui-btn ghost icon" anvil:name="back_link" href="#studio" aria-label="Back to the editor"><i class="ic ic-back" aria-hidden="true"></i></a>
+        <div class="fl-head"><h1>Paint list</h1><p class="muted small"><span anvil:dom-node="title"></span></p></div>
+        <span class="ed-saved" role="status" anvil:dom-node="saved"></span>
+        <a class="ui-btn" anvil:name="room_link" href="#studio"><i class="ic ic-home" aria-hidden="true"></i>Stand in the room</a>
+      </div>
+      <div class="ui-empty" anvil:name="problem"><i class="ic ic-info" aria-hidden="true"></i><h2>This picture can't be shown</h2><p anvil:dom-node="problem_text"></p><a class="ui-btn" href="#studio">Back to the studio</a></div>
+      <div class="pn-main" anvil:name="body">
+        <div class="pn-left"><div class="pn-host" anvil:dom-node="host"></div>
+          <p class="small muted">Press the eye beside a colour to see only where that colour goes.</p>
+        </div>
+        <div class="pn-right">
+          <p class="pn-total" role="status"><b anvil:dom-node="t_litres"></b> of paint for <b anvil:dom-node="t_area"></b> of painted wall, in <span anvil:dom-node="t_count"></span>.</p>
+          <div class="pn-head" aria-hidden="true"><span></span><span>Paint</span><span>Area</span><span>You need</span></div>
+          <anvil-component type="RepeatingPanel" name="rows_panel" prop:item_template="WallTracer.Items.PaintRow" prop:role='["pn-rows"]'></anvil-component>
+          <div class="pn-base"><label class="ui-check"><input type="checkbox" anvil:dom-node="c_base" anvil:on-dom:change="self.base_change"> I am painting the whole wall first</label><span class="small" anvil:dom-node="base_text"></span></div>
+          <div class="pn-set"><h3>How you paint</h3>
+            <label class="ed-sl"><span>At most</span><input class="ui-range" type="range" min="2" max="12" step="1" data-key="n" anvil:dom-node="s_n" anvil:on-dom:change="self.number_change"><output anvil:dom-node="o_n"></output></label>
+            <div class="pn-nums">
+              <label class="ui-field"><span>Coats</span><input type="number" min="1" max="5" step="1" data-key="coats" anvil:dom-node="n_coats" anvil:on-dom:change="self.number_change"></label>
+              <label class="ui-field"><span anvil:dom-node="cover_label">Coverage</span><input type="number" min="1" step="any" data-key="coverShown" anvil:dom-node="n_cover" anvil:on-dom:change="self.number_change"></label>
+              <label class="ui-field"><span>Spare (%)</span><input type="number" min="0" max="100" step="5" data-key="extra" anvil:dom-node="n_extra" anvil:on-dom:change="self.number_change"></label>
+            </div>
+            <p class="small muted">These are estimates. Coverage is printed on the can and differs a lot between paints; rough walls and pale colours over dark ones take more. Amounts are rounded up.</p>
+          </div>
+          <div class="pn-take"><h3>Take it to the shop</h3>
+            <div class="ui-row">
+              <anvil-component type="Button" name="print_button" prop:text="Print the paint sheet" prop:role='["btn", "btn-primary", "ic-print"]'></anvil-component>
+              <anvil-component type="Button" name="map_button" prop:text="Save the numbered map" prop:role='["btn", "ic-download"]'></anvil-component>
+              <anvil-component type="Button" name="copy_button" prop:text="Copy the list" prop:role='["btn", "btn-ghost", "ic-copy"]'></anvil-component>
+            </div>
+            <p class="small muted" anvil:name="paid_note">The sheet and the map are part of lifetime access. Everything on this page and the copied list are free.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

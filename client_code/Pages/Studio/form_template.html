@@ -25,16 +25,25 @@
         <button type="button" anvil:name="new_lettering" anvil:on-dom:click="self.new_lettering_click"><span class="st-ic"><i class="ic ic-type" aria-hidden="true"></i></span><span><b>Lettering</b><small>A name, a quote, a sign in a nice font.</small></span></button>
       </div>
 
+      <section class="st-now" aria-label="On the wall now">
+        <anvil-component type="WallTracer.Components.RoomScene" name="scene"></anvil-component>
+        <div class="st-nowbar" anvil:name="now_project">
+          <div><h2 anvil:dom-node="now_title"></h2><p class="muted small"><span anvil:dom-node="now_size"></span>, at its real size. You worked on this last.</p></div>
+          <div class="ui-row"><a class="ui-btn primary" anvil:name="now_trace" href="#studio"><i class="ic ic-headset" aria-hidden="true"></i>Trace</a><a class="ui-btn" anvil:name="now_edit" href="#studio">Adjust</a><a class="ui-btn" anvil:name="now_room" href="#studio">Move it on the wall</a><a class="ui-btn" anvil:name="now_paint" href="#studio">Paint list</a></div>
+        </div>
+        <div class="st-nowbar" anvil:name="now_example">
+          <div><h2>An example: Evening hills</h2><p class="muted small">240 cm wide, over a sofa, with a 170 cm person. Your own picture will hang here.</p></div>
+          <div class="ui-row"><button type="button" class="ui-btn" anvil:on-dom:click="self.example_click">Use this example</button></div>
+        </div>
+      </section>
+
       <anvil-component type="RepeatingPanel" name="projects_panel" prop:item_template="WallTracer.Items.ProjectCard" prop:role='["st-grid"]'></anvil-component>
 
-      <div class="ui-card st-empty" anvil:name="empty_box">
-        <div><svg viewBox="0 0 360 260" aria-hidden="true"><rect x="10" y="10" width="340" height="200" rx="14" fill="var(--c-surface)" stroke="var(--c-line)"/><path d="M10 210h340" stroke="var(--c-line)" stroke-width="2"/><rect x="0" y="210" width="360" height="40" rx="8" fill="var(--c-surface-2)"/><g stroke="var(--c-accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="6 7"><path d="M110 170c20-60 50-100 70-60s40 30 70-40"/></g><g stroke="var(--c-brand)" stroke-width="3" fill="none" stroke-linecap="round"><path d="M100 50v-10h10M250 40h10v10M260 170v10h-10M110 180h-10v-10"/></g><g transform="translate(240 120) rotate(35)"><rect x="-6" y="-46" width="12" height="70" rx="3" fill="var(--c-warn)"/><path d="M-6 24h12l-6 14z" fill="var(--c-ink)"/></g></svg></div>
-        <div>
+      <div class="st-first" anvil:name="empty_box">
           <h2>Your first wall</h2>
-          <p class="muted">Pick a picture, choose how it looks, set its real size, then open it in your headset and trace it with a pencil.</p>
+          <p class="muted">Pick a picture, choose how it looks and set its real size. Then trace it with a headset, a projector, a tablet or printed sheets.</p>
           <p class="small muted st-or">Or start with one of these:</p>
           <anvil-component type="RepeatingPanel" name="starters_panel" prop:item_template="WallTracer.Items.Starter" prop:role='["st-starters"]'></anvil-component>
-        </div>
       </div>
 
       <div anvil:name="device_part">

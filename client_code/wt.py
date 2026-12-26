@@ -129,6 +129,45 @@ def pick_file(callback):
     getattr(inp, "click")()
 
 
+def error_text(e):
+    """What an engine's rejected promise says, for people (never "Error: ..." or a Python class name)."""
+    text = str(getattr(e, "message", None) or (e.args[0] if getattr(e, "args", None) else "") or "")
+    return text.replace("Error: ", "", 1).strip() or "Something went wrong. Please try again."
+
+
+# ---------------------------------------------------------------- small page helpers
+MARK = window.Function("root", "attr", "value", """root.querySelectorAll('[' + attr + ']').forEach(function (b) {
+  var on = b.getAttribute(attr) === value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });""")
+
+
+def mark(form, attr, value):
+    """Of the buttons with this data-attribute inside form, switch on the one whose value matches (class + aria-pressed)."""
+    anvil.js.call(MARK, anvil.js.get_dom_node(form), attr, str(value))
+
+
+def copy(text, done):
+    """Text to the clipboard, with a toast either way."""
+    try:
+        window.navigator.clipboard.writeText(text)
+        state.toast(done, "ok")
+    except Exception:   # no permission, or an old browser
+        state.toast("Your browser did not allow copying. Select the text and copy it by hand.", "error")
+
+
+def show_len(cm, unit):
+    """Centimetres -> the number for an input in cm or inches."""
+    return str(round(cm / 2.54, 1) if unit == "in" else round(cm, 1))
+
+
+def read_len(text, unit):
+    """What someone typed (cm or inches) -> centimetres, or None."""
+    try:
+        v = float(str(text).replace(",", "."))
+    except ValueError:
+        return None
+    return round(v * 2.54, 2) if unit == "in" else v
+
+
 def share_photo(file):
     """A photo File -> {image (JPEG data URL), thumb, title} for the Showcase, or None after a toast."""
     return attempt(WT.sharePhoto(file))

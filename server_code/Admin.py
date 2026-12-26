@@ -5,7 +5,7 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import DemoData, Feedback, Projects, Showcase
+from . import DemoData, Feedback, Projects, Sharing, Showcase
 
 
 @anvil.server.callable(require_user=True)
@@ -17,6 +17,7 @@ def admin_overview():
             "projects": Projects.stats(),
             "stencils": len(app_tables.stencils.search(published=True)),
             "showcase_pending": Showcase.pending_count(),
+            "reports_new": Sharing.new_reports(),
             "showcase": len(app_tables.showcase.search(status="approved")),
             "demo": {"state": DemoData.state(), "counts": DemoData.counts()}}
 

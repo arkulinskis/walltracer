@@ -29,6 +29,7 @@
 
   UI.page('edit', { title: 'Adjust' }, function (view, ctx) {
     var id = ctx.args[0], P = null, S = null, img = null, saveT = null, drawT = null, cache = {}, alive = true, pending = null;
+    var inRoom = false, roomEl = null, room3d = null, roomT = null;   // the 3D room (wt-nd.js) with the picture as it is now
     view.innerHTML = '<div class="ui-wrap"><div class="ui-skel" style="height:520px"></div></div>';
     if (!id) { UI.go('studio'); return Promise.resolve(); }
 
@@ -41,14 +42,16 @@
         '<input class="title" value="' + esc(P.title) + '" maxlength="80" data-title aria-label="Project name"><span class="ed-saved" data-saved></span>' +
         '<a class="ui-btn primary lg" href="#trace/' + esc(P.id) + '" data-go="trace/' + esc(P.id) + '">' + UI.icon('headset') + 'Trace on the wall</a></div>' +
         (WT.isDevice(P.id) && UI.me ? '<p class="ui-note" style="margin-bottom:14px">This project is only in this browser. <button class="ui-btn sm" data-move>' + UI.icon('upload') + 'Save it to my account</button></p>' : '') +
-        '<div class="ed-main"><div class="ed-stage-wrap"><div class="ed-stage" data-stage><canvas data-cv></canvas><span class="size" data-size></span><span class="busy" data-busy hidden>Drawing…</span></div>' +
+        '<div class="ed-main"><div class="ed-stage-wrap"><div class="ed-stagebar"><div class="ui-seg" role="group" aria-label="Preview"><button data-inroom="0" class="' + (inRoom ? '' : 'on') + '" aria-pressed="' + !inRoom + '">Flat wall</button><button data-inroom="1" class="' + (inRoom ? 'on' : '') + '" aria-pressed="' + inRoom + '">In the room</button></div>' +
+        (inRoom ? '<div class="ui-seg" role="group" aria-label="Where you stand">' + [['door', 'Door'], ['front', 'Whole wall'], ['near', 'Close up']].map(function (v) { var on = (room3d ? room3d.viewName() : 'door') === v[0]; return '<button data-rview="' + v[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + v[1] + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+        '<div class="ed-stage' + (inRoom ? ' room' : '') + '" data-stage><canvas data-cv></canvas><span class="size" data-size></span><span class="busy" data-busy hidden>Drawing…</span></div>' +
         '<div class="ed-under"><span class="small muted">Wall colour (preview only)</span><div class="wt-swatches">' + WT.WALLS.map(function (w) {
           return '<button class="wt-swatch' + (S.wall === w[0] ? ' on' : '') + '" style="background:' + w[0] + '" data-wall="' + w[0] + '" title="' + esc(w[1]) + '" aria-label="' + esc(w[1]) + '"></button>';
         }).join('') + '</div></div>' +
-        '<div class="ed-ways"><span class="small muted">No headset? Other ways onto the wall</span><div class="ui-row">' +
-        '<a class="ui-btn sm" href="#project/' + esc(P.id) + '" data-go="project/' + esc(P.id) + '">' + UI.icon('sun') + 'Projector or tablet</a>' +
-        '<a class="ui-btn sm" href="#mockup/' + esc(P.id) + '" data-go="mockup/' + esc(P.id) + '">' + UI.icon('camera') + 'See it on my wall</a>' +
-        '<a class="ui-btn sm" href="#print/' + esc(P.id) + '" data-go="print/' + esc(P.id) + '">' + UI.icon('print') + 'Print at real size</a></div></div></div>' +
+        '<div class="ed-ways"><h3>Before you paint</h3>' + way('room', 'home', 'Stand in the room', 'Your wall, your furniture, day and night, and where to make the pencil marks') +
+        way('mockup', 'camera', 'See it on my wall', 'Pin it on a photo of your own wall') + way('paint', 'palette', 'Paint list', 'Which colours, how much of each, what to buy') +
+        '<h3>No headset? Other ways onto the wall</h3>' + way('project', 'sun', 'Projector or tablet', 'Drag the corners until it sits straight, or trace over a bright tablet') +
+        way('print', 'print', 'Print at real size', 'Sheets to tape together, or a grid to chalk') + '</div></div>' +
         '<div class="ed-panel">' +
         '<div class="ui-card"><h3>' + UI.icon('sparkle') + 'Look</h3><div class="ed-looks">' + WT.LOOKS.map(function (l) {
           return '<button data-look="' + l.key + '" class="' + (l.key === S.look ? 'on' : '') + '"><canvas data-lookcv="' + l.key + '" width="120" height="120"></canvas>' + esc(l.label) + '</button>';
@@ -101,6 +104,26 @@
       schedule(0);
     }
 
+    function way(page, icon, title, text) {
+      return '<a class="ed-way" href="#' + page + '/' + esc(P.id) + '" data-go="' + page + '/' + esc(P.id) + '">' + UI.icon(icon) + '<span><b>' + title + '</b><small>' + text + '</small></span>' + UI.icon('arrow') + '</a>';
+    }
+    /* The room shows the finished picture for Photo and Shapes, the tracing lines for the other looks, so every slider here is visible in it. */
+    function roomScene() {
+      var p = { w: P.w, h: P.h, settings: S }, r = Object.assign({}, WT.plan.room(p));
+      r.show = S.look === 'photo' || S.look === 'shapes' ? (r.show === 'lines' ? 'painted' : r.show) : 'lines';
+      return WT.room.sceneOf(img, p, r);
+    }
+    function showRoom() {
+      var stage = view.querySelector('[data-stage]'); if (!stage) return;
+      if (!roomEl) { roomEl = document.createElement('div'); roomEl.className = 'ed-room'; }
+      stage.insertBefore(roomEl, stage.firstChild);
+      if (room3d) { room3d.set(roomScene()); return; }
+      room3d = WT.room.mount(roomEl, roomScene(), { view: 'door', onmove: function (x, y, done) {
+        S.room = Object.assign({}, S.room, { x: x, y: y }); room3d.set(Object.assign({}, room3d.scene(), { room: Object.assign({}, room3d.scene().room, { x: x, y: y }) })); if (done) save();
+      } });
+    }
+    function hideRoom() { clearTimeout(roomT); if (room3d) room3d.dispose(); room3d = null; if (roomEl) roomEl.remove(); roomEl = null; }
+
     function sizeInfo() {
       var z = WT.sizeCm({ w: P.w, h: P.h, settings: S });
       var hEl = view.querySelector('[data-height]'); if (hEl) hEl.textContent = WT.fmtLen(z.h, S.unit);
@@ -117,6 +140,7 @@
       var cv = view.querySelector('[data-cv]'), stage = view.querySelector('[data-stage]');
       if (!cv) return;
       var busy = view.querySelector('[data-busy]');
+      if (inRoom) { showRoom(); if (busy) busy.hidden = true; return; }
       var art = processed(900);
       var a = art.width / art.height, mg = 0.09;
       var cw = Math.min(1400, Math.round((stage.clientWidth || 600) * Math.min(2, window.devicePixelRatio || 1)));
@@ -137,7 +161,8 @@
     function schedule(ms) {
       clearTimeout(drawT);
       var busy = view.querySelector('[data-busy]'); if (busy) busy.hidden = false;
-      drawT = setTimeout(function () { if (alive) render(); }, ms == null ? 90 : ms);
+      if (inRoom && roomEl && !roomEl.isConnected) { var st = view.querySelector('[data-stage]'); if (st) st.insertBefore(roomEl, st.firstChild); }
+      drawT = setTimeout(function () { if (alive) render(); }, ms == null ? (inRoom ? 260 : 90) : ms);
     }
     function drawLookThumbs() {
       WT.LOOKS.forEach(function (l, i) {
@@ -199,6 +224,8 @@
     view.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('[data-title]')) e.target.blur(); });
     view.addEventListener('click', function (e) {
       var b;
+      if ((b = e.target.closest('[data-inroom]'))) { var want = b.getAttribute('data-inroom') === '1'; if (want === inRoom) return; inRoom = want; if (!want) hideRoom(); var y0 = window.scrollY; layout(); window.scrollTo(0, y0); return; }
+      if ((b = e.target.closest('[data-rview]'))) { if (room3d) room3d.view(b.getAttribute('data-rview')); view.querySelectorAll('[data-rview]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); return; }
       if ((b = e.target.closest('[data-look]'))) { set('look', b.getAttribute('data-look'), true); return; }
       if ((b = e.target.closest('[data-color]'))) { set('color', b.getAttribute('data-color'), true); return; }
       if ((b = e.target.closest('[data-wall]'))) { set('wall', b.getAttribute('data-wall'), true); return; }
@@ -232,7 +259,7 @@
     return {
       ready: ready,
       destroy: function () {
-        alive = false; window.removeEventListener('resize', onResize);
+        alive = false; window.removeEventListener('resize', onResize); hideRoom();
         if (pending) { clearTimeout(saveT); WT.store.update(P.id, pending).catch(function (e) { UI.toast('Your last change was not saved: ' + ((e && e.message) || e), 'error'); }); }
       }
     };

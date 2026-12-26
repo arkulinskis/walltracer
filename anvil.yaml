@@ -264,6 +264,91 @@ db_schema:
     indexes: []
     server: full
     title: Projects
+  reports:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: kind
+      type: string
+    - admin_ui:
+        order: 1
+        width: 200
+      name: target
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: title
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: reason
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: details
+      type: string
+    - admin_ui:
+        order: 5
+        width: 200
+      name: user
+      target: users
+      type: link_single
+    - admin_ui:
+        order: 6
+        width: 200
+      name: status
+      type: string
+    - admin_ui:
+        order: 7
+        width: 200
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Reports
+  share_links:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: token
+      type: string
+    - admin_ui:
+        order: 1
+        width: 200
+      name: project
+      target: projects
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: user
+      target: users
+      type: link_single
+    - admin_ui:
+        order: 3
+        width: 200
+      name: views
+      type: number
+    - admin_ui:
+        order: 4
+        width: 200
+      name: blocked
+      type: bool
+    - admin_ui:
+        order: 5
+        width: 200
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Share links
   showcase:
     client: none
     columns:
@@ -537,7 +622,7 @@ name: WallTracer
 native_deps:
   head_html: |
     <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
-    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
+    <script defer src="_/theme/nd-stage.js?v=32259f702e"></script>
     <script src="_/theme/legal-kit.js?v=30ab2b6943"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/walltracer.json and run seo.py, not here) -->
     <link rel="canonical" href="https://walltracer.arvifun.com/">
@@ -595,14 +680,17 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="4rxd8g8" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=9c72f18e53">
-    <link rel="stylesheet" href="_/theme/app.css?v=44f2dce678">
+    <link rel="stylesheet" href="_/theme/app.css?v=b8aaf49279">
     <script src="_/theme/app-kit.js?v=be0fc81ea1"></script>
     <script src="_/theme/wt-kit.js?v=52999edbda"></script>
-    <script src="_/theme/wt.js?v=048612f2a0"></script>
+    <script src="_/theme/wt.js?v=2dfb71eebd"></script>
     <script src="_/theme/imagetracer.js?v=4c966c169d"></script>
     <script src="_/theme/wt-vector.js?v=016f26341a"></script>
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
-    <script src="_/theme/wt-screens.js?v=11ab808458"></script>
+    <script src="_/theme/wt-screens.js?v=4855a91bf3"></script>
+    <script src="_/theme/wt-plan.js?v=cc00d342b3"></script>
+    <script defer src="_/theme/wt-nd.js?v=bd2e06755d"></script>
+    <script src="_/theme/wt-paint.js?v=9789c52afa"></script>
     <script src="_/theme/wt-flat.js?v=4580af9c0e"></script>
 package_name: WallTracer
 runtime_options:

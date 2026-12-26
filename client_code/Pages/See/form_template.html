@@ -1,0 +1,23 @@
+<anvil-form layout="WallTracer.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rm-page">
+      <div class="ui-empty" anvil:name="problem"><i class="ic ic-info" aria-hidden="true"></i><h2>Nothing to see here</h2><p anvil:dom-node="problem_text"></p><a class="ui-btn primary" href="#landing">What is WallTracer?</a></div>
+      <div anvil:name="body">
+        <div class="ed-top"><div class="fl-head"><h1 anvil:dom-node="title"></h1><p class="muted" anvil:dom-node="lead"></p></div>
+          <anvil-component type="Button" name="copy_button" prop:text="Trace this on my own wall" prop:role='["btn", "btn-primary", "ic-pencil"]'></anvil-component></div>
+        <p class="ui-note" anvil:name="mine_note">This is your own link, as other people see it.</p>
+        <anvil-component type="WallTracer.Components.RoomScene" name="scene"></anvil-component>
+        <div class="rm-under">
+          <section class="rm-marks"><h2>Size on the wall</h2><p class="rm-verdict" anvil:dom-node="verdict"></p>
+            <dl class="rm-dl">
+              <div><dt>Picture</dt><dd><span anvil:dom-node="f_w"></span> wide, <span anvil:dom-node="f_h"></span> high</dd></div>
+              <div><dt>Floor to its lower edge</dt><dd anvil:dom-node="f_bottom"></dd></div>
+              <div><dt>Left corner to its left edge</dt><dd anvil:dom-node="f_left"></dd></div>
+            </dl></section>
+          <section class="see-paints"><h2>The paints</h2><ul class="pn-mini" anvil:dom-node="paints"></ul><p class="small muted">Amounts are estimates for the painter's own coats and paint.</p></section>
+        </div>
+        <p class="see-foot small muted">Shared by someone who uses WallTracer. Is something wrong with this picture? <button type="button" class="wt-textlink" anvil:on-dom:click="self.report_click">Report it</button></p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

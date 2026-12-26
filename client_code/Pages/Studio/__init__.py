@@ -5,6 +5,7 @@ from anvil.js import window
 from ._anvil_designer import StudioTemplate
 from ... import router, state, wt
 from ...Dialogs.ProjectMenu import ProjectMenu
+from ...Dialogs.ShareLink import ShareLink
 
 
 def first_file(files):
@@ -14,11 +15,13 @@ def first_file(files):
 class Studio(StudioTemplate):
     """#studio (home): your tracing projects (in the account, or in this browser for visitors: WT.store), new from a
     picture / the library / lettering, drop a picture anywhere on the page, move this browser's projects into the
-    account. Cards are Items/ProjectCard (item = {p, device, host}); their More menu is Dialogs/ProjectMenu."""
+    account. Cards are Items/ProjectCard (item = {p, device, host}); their More menu is Dialogs/ProjectMenu. On top the newest
+    project hangs in the 3D room (Components/RoomScene); without projects a labelled example hangs there."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.drop = wt.NULL
+        self.hung, self.shown = "", False   # what hangs in the room, and whether the page is on screen
         self._drag = anvil.js.report_exceptions(self._drag_over)
         self._leave = anvil.js.report_exceptions(self._drag_end)
         self._dropped = anvil.js.report_exceptions(self._on_drop)
@@ -59,6 +62,30 @@ class Studio(StudioTemplate):
         self.device_part.visible = bool(device)
         self.device_panel.items = [{"p": p, "device": True, "host": self} for p in device]
         self.move_all_button.text = "Save all %d to my account" % len(device)
+        if self.shown:
+            self.hang()
+
+    # ---- the room on top
+    def hang(self):
+        """The newest project (or the example) on the wall. Only when it changed: drawing a room takes a moment."""
+        projects = self.data.get("projects") or []
+        p = projects[0] if projects else None
+        self.now_project.visible, self.now_example.visible = bool(p), not p
+        d = self.dom_nodes
+        if p:
+            d["now_title"].textContent, d["now_size"].textContent = p.get("title") or "Untitled", wt.fmt_size(p)
+            for link, page in ((self.now_trace, "trace"), (self.now_edit, "edit"), (self.now_room, "room"), (self.now_paint, "paint")):
+                state.set_attr(link, "href", router.href(page, p["id"]))
+        key = "%s %s" % (p["id"], p.get("updated")) if p else "example"
+        if key != self.hung:
+            self.hung = key
+            if p:
+                self.scene.load_project(p["id"], fixed=True)
+            else:
+                self.scene.load_example("hills", fixed=True)
+
+    def example_click(self, event):
+        self.opened(wt.attempt(wt.WT.room.copyOf(wt.WT.room.example("hills"))))
 
     # ---- new projects
     def opened(self, p):
@@ -97,6 +124,10 @@ class Studio(StudioTemplate):
             if wt.store("duplicate", p["id"]) is not None:
                 state.toast("Copied", "ok")
                 self.load()
+        elif action in ("room", "paint"):
+            router.go(action, p["id"])
+        elif action == "link":
+            alert(ShareLink(project_id=p["id"]), buttons=[], role="app-dialog", dismissible=True)
         elif action == "share":
             router.go("showcase", "share", p["id"])
         elif action == "del":
@@ -150,6 +181,8 @@ class Studio(StudioTemplate):
         window.addEventListener("dragover", self._drag)
         window.addEventListener("dragleave", self._leave)
         window.addEventListener("drop", self._dropped)
+        self.shown = True
+        self.hang()
 
     @handle("", "hide")
     def form_hide(self, **event_args):

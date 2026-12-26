@@ -13,8 +13,9 @@ STATUSES = ("pending", "approved", "rejected")
 
 def _post(r, me, admin=False):
     liked = r["liked_by"] or []
-    d = {"id": r.get_id(), "title": r["title"], "caption": r["caption"] or "", "thumb": r["thumb"], "by": C.short_name(r["user"]),
-         "likes": r["likes"] or 0, "liked": bool(me is not None and me.get_id() in liked), "minutes": r["minutes"] or 0,
+    demo = bool(r["is_demo"])   # our own illustrations: shown as examples, without a painter, a story, minutes or likes
+    d = {"id": r.get_id(), "title": r["title"], "caption": "An example drawn by us from the stencil library, to show the idea." if demo else r["caption"] or "", "thumb": r["thumb"], "by": "" if demo else C.short_name(r["user"]),
+         "likes": len(liked) if demo else r["likes"] or 0, "liked": bool(me is not None and me.get_id() in liked), "minutes": 0 if demo else r["minutes"] or 0,
          "width_cm": r["width_cm"] or 0, "created": C.iso(r["created"]), "status": r["status"], "demo": bool(r["is_demo"]),
          "mine": me is not None and r["user"] == me}
     if admin:
@@ -29,7 +30,8 @@ def list_showcase(sort="new"):
     me = C.me()
     rows = list(app_tables.showcase.search(tables.order_by("created", ascending=False), status="approved"))
     if sort == "top":
-        rows.sort(key=lambda r: -(r["likes"] or 0))
+        rows.sort(key=lambda r: -(0 if r["is_demo"] else r["likes"] or 0))
+    rows.sort(key=lambda r: bool(r["is_demo"]))   # real walls first
     return {"posts": [_post(r, me) for r in rows[:120]], "total": len(rows)}
 
 

@@ -271,6 +271,57 @@ as_user(ana)
 ok(call("delete_showcase", mine["id"]))
 assert call("my_showcase")["posts"] == []
 
+# ---------------------------------------------------------------------------------- shared links, reports, room + paint settings
+as_user(ana)
+ids = [ok(call("create_project", {"title": "Wall %d" % i, "image": PNG, "w": 1000, "h": 500, "thumb": JPG_THUMB, "notes": "secret note"}))["project"]["id"] for i in range(3)]
+up = ok(call("update_project", ids[0], {"settings": {"room": {"wall_w": 400, "wall_h": 1e9, "furniture": "piano", "person": 110, "evil": "x"}, "paint": {"n": 99, "coats": 2, "names": {"#aabbcc": "Sage", "<b>": "no"}}}}))["project"]["settings"]
+assert up["room"]["wall_w"] == 400 and up["room"].get("wall_h", 250) <= 3000 and up["room"].get("furniture") != "piano" and "evil" not in up["room"], up["room"]
+assert up["paint"]["names"] == {"#aabbcc": "Sage"} and up["paint"].get("n", 8) <= 12, up["paint"]
+as_user(None)
+assert denied("share_create", ids[0]) and denied("share_state", ids[0])
+as_user(bob)
+bad(call("share_create", ids[0]), "someone else's project")
+bad(call("share_state", ids[0]))
+as_user(ana)
+ln = ok(call("share_create", ids[0]))["link"]
+assert ok(call("share_create", ids[0]))["link"]["token"] == ln["token"], "one link per project"
+ln2 = ok(call("share_create", ids[1]))["link"]
+if M["Lifetime"].unlocked(ana):   # payments are off: everything is open
+    assert ok(call("share_create", ids[2]))["link"]
+real = M["Lifetime"].unlocked
+M["Lifetime"].unlocked = lambda u: False
+for x in list(T.share_links.search(project=T.projects.get_by_id(ids[2]))):
+    x.delete()
+assert call("share_create", ids[2]).get("full") and len(T.share_links.search(user=ana)) == 2, "the free limit is kept on the server"
+M["Lifetime"].unlocked = real
+as_user(None)
+seen = ok(call("share_open", ln["token"]))
+assert set(seen["project"]) == {"id", "title", "w", "h", "source", "settings", "image"} and "secret" not in json.dumps(seen) and "ana" not in json.dumps(seen).lower()
+bad(call("share_open", "x" * 24)); bad(call("share_open", None)); bad(call("share_open", {"a": 1}))
+as_user(bob)
+bad(call("share_stop", ln["id"]), "not your link")
+as_user(None)
+bad(call("report_content", "share", ln["token"], "nonsense")); bad(call("report_content", "user", ln["token"], "other"))
+ok(call("report_content", "share", ln["token"], "person", "That is me"))
+as_user(ana)
+assert denied("admin_reports") and denied("admin_close_report", "x", True)
+as_user(admin)
+rep = call("admin_reports")["reports"]
+assert len(rep) == 1 and rep[0]["title"] == "Wall 0" and call("admin_overview")["reports_new"] == 1
+ok(call("admin_close_report", rep[0]["id"], True))
+assert call("admin_overview")["reports_new"] == 0
+as_user(None)
+bad(call("share_open", ln["token"]), "blocked after a report")
+as_user(ana)
+ok(call("share_stop", ln2["id"]))
+as_user(None)
+bad(call("share_open", ln2["token"]), "turned off")
+as_user(ana)
+bad(call("share_stop", ln["id"]), "a blocked link stays")
+assert ok(call("share_create", ids[0]))["link"]["blocked"], "an owner can't unblock by asking again"
+ok(call("delete_project", ids[0]))
+assert not T.share_links.search(token=ln["token"]), "deleting the project deletes its link"
+
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
     as_user(ana)
@@ -281,7 +332,7 @@ if "legal_server" in M:
 
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"count_visit", "log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "list_stencils", "get_stencil", "list_showcase", "get_showcase_photo", "lifetime_status", "lifetime_confirm"}
+PUBLIC = {"count_visit", "log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "list_stencils", "get_stencil", "list_showcase", "get_showcase_photo", "lifetime_status", "lifetime_confirm", "share_open", "report_content"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

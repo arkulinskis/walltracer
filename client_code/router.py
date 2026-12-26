@@ -27,6 +27,9 @@ PAGES = {
     "project": (None, "Projector"),
     "mockup": (None, "See it on my wall"),
     "print": (None, "Print at real size"),
+    "room": (None, "Stand in the room"),
+    "paint": (None, "Paint list"),
+    "see": (None, "A shared picture"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
@@ -72,6 +75,15 @@ def _form(name):
     if name == "print":
         from .Pages.Print import Print
         return Print
+    if name == "room":
+        from .Pages.Room import Room
+        return Room
+    if name == "paint":
+        from .Pages.Paint import Paint
+        return Paint
+    if name == "see":
+        from .Pages.See import See
+        return See
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile

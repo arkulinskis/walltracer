@@ -2,6 +2,7 @@ from anvil import *
 
 from ._anvil_designer import PostViewTemplate
 from ... import state, wt
+from ..Report import Report
 
 
 class PostView(PostViewTemplate):
@@ -15,7 +16,7 @@ class PostView(PostViewTemplate):
         state.set_attr(self.photo, "alt", p.get("caption") or p.get("title") or "")
         state.heading(self.title, 2)
         self.title.text = p.get("title") or ""
-        bits = ["by " + (p.get("by") or ""), state.short_date(p.get("created"))]
+        bits = ["Example"] if p.get("demo") else ["by " + (p.get("by") or ""), state.short_date(p.get("created"))]
         if p.get("minutes"):
             bits.append(wt.fmt_minutes(p["minutes"]) + " of tracing")
         if p.get("width_cm"):
@@ -24,7 +25,8 @@ class PostView(PostViewTemplate):
         self.caption.text = p.get("caption") or ""
         self.caption.visible = bool(p.get("caption"))
         self.delete_button.visible = bool(p.get("mine") or (me and me.get("is_admin")))
-        self.like_button.visible = p.get("status") == "approved"
+        self.like_button.visible = p.get("status") == "approved" and not p.get("demo")
+        self.report_button.visible = p.get("status") == "approved" and not p.get("demo") and not p.get("mine")
         self.like_button.text = str(p.get("likes") or 0)
         if p.get("liked"):
             self.like_button.role = ["sc-like", "on", "ic-heart"]
@@ -39,6 +41,10 @@ class PostView(PostViewTemplate):
     @handle("like_button", "click")
     def like_button_click(self, **event_args):
         self.raise_event("x-close-alert", value="like")
+
+    @handle("report_button", "click")
+    def report_button_click(self, **event_args):
+        alert(Report(kind="showcase", target=self.post["id"]), buttons=[], role="app-dialog", dismissible=True)
 
     @handle("delete_button", "click")
     def delete_button_click(self, **event_args):

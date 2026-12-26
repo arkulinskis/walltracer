@@ -5,6 +5,7 @@
       <nav class="ui-tabs" aria-label="Admin sections">
         <a href="#admin/overview" anvil:name="tab_overview"><i class="ic ic-grid" aria-hidden="true"></i>Overview</a>
         <a href="#admin/showcase" anvil:name="tab_showcase"><i class="ic ic-heart" aria-hidden="true"></i>Showcase</a>
+        <a href="#admin/reports" anvil:name="tab_reports"><i class="ic ic-flag" aria-hidden="true"></i>Reports</a>
         <a href="#admin/stencils" anvil:name="tab_stencils"><i class="ic ic-layers" aria-hidden="true"></i>Stencils</a>
         <a href="#admin/feedback" anvil:name="tab_feedback"><i class="ic ic-inbox" aria-hidden="true"></i>Feedback</a>
         <a href="#admin/users" anvil:name="tab_users"><i class="ic ic-users" aria-hidden="true"></i>Users</a>
@@ -17,12 +18,14 @@
           <a class="ui-card ui-stat ad-stat" href="#admin/users"><anvil-component type="Label" name="s_admins" prop:role='["stat-num"]'></anvil-component><anvil-component type="Label" name="s_admins_label" prop:role='["fine-print"]'></anvil-component></a>
           <a class="ui-card ui-stat ad-stat" href="#admin/feedback"><anvil-component type="Label" name="s_feedback" prop:role='["stat-num"]'></anvil-component><span>new feedback</span></a>
           <a class="ui-card ui-stat ad-stat" href="#admin/showcase"><anvil-component type="Label" name="s_pending" prop:role='["stat-num"]'></anvil-component><span>walls to approve</span></a>
+          <a class="ui-card ui-stat ad-stat" href="#admin/reports"><anvil-component type="Label" name="s_reports" prop:role='["stat-num"]'></anvil-component><span>new reports</span></a>
           <div class="ui-card ui-stat ad-stat"><anvil-component type="Label" name="s_projects" prop:role='["stat-num"]'></anvil-component><span>projects</span></div>
           <div class="ui-card ui-stat ad-stat"><anvil-component type="Label" name="s_minutes" prop:role='["stat-num"]'></anvil-component><span>traced in total</span></div>
           <div class="ui-card ui-stat ad-stat"><anvil-component type="Label" name="s_finished" prop:role='["stat-num"]'></anvil-component><span>walls finished</span></div>
           <a class="ui-card ui-stat ad-stat" href="#admin/stencils"><anvil-component type="Label" name="s_stencils" prop:role='["stat-num"]'></anvil-component><span>stencils in the library</span></a>
         </div>
         <anvil-component type="Label" name="demo_line" prop:role='["fine-print", "ad-demo-line"]'></anvil-component>
+        <anvil-component type="Button" name="lifetime_button" prop:text="Lifetime sales" prop:role='["btn", "btn-sm"]'></anvil-component>
       </div>
 
       <div anvil:name="showcase_part">
@@ -39,6 +42,11 @@
           <h2 anvil:dom-node="no_posts_title">Nothing to approve</h2>
           <p>New walls people share show up here first.</p>
         </div>
+      </div>
+
+      <div anvil:name="reports_part">
+        <anvil-component type="RepeatingPanel" name="reports_panel" prop:item_template="WallTracer.Items.AdminReport" prop:role='["ar-rows"]'></anvil-component>
+        <div class="ui-empty" anvil:name="no_reports"><i class="ic ic-flag" aria-hidden="true"></i><h2>No reports</h2><p>When someone reports a shared link or a Showcase wall, it shows up here.</p></div>
       </div>
 
       <div anvil:name="stencils_part">

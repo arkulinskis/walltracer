@@ -1,0 +1,23 @@
+---
+properties:
+  - name: kind
+    type: string
+    default_value: "share"
+    description: share (a shared link) or showcase (a wall in the Showcase)
+  - name: target
+    type: string
+    default_value: ""
+    description: The link's token or the post's id
+---
+<div class="wt-dialog">
+  <h2 class="dlg-h">Report this picture</h2>
+  <p class="muted">An admin looks at every report. The person who shared it is not told who you are.</p>
+  <div class="ui-stack-gap">
+    <label class="ui-field"><span>What is wrong?</span><anvil-component type="DropDown" name="reason_box"></anvil-component></label>
+    <label class="ui-field"><span>Anything we should know? <em>(optional)</em></span><anvil-component type="TextArea" name="details_box"></anvil-component></label>
+  </div>
+  <div class="ui-row end wt-dialog-actions">
+    <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="send_button" prop:text="Send report" prop:role='["btn", "btn-primary", "ic-flag"]'></anvil-component>
+  </div>
+</div>

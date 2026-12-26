@@ -13,6 +13,7 @@
   var loading = null, here = document.currentScript && document.currentScript.src || '';
   function three() {
     if (window.THREE && window.THREE.WebGLRenderer) return Promise.resolve(window.THREE);
+    if (window.WT && window.WT.three) return window.WT.three();   // WallTracer: the headset's own three.min.js (the same r158), so there is no second copy
     if (!loading) loading = new Promise(function (ok, no) {
       var s = document.createElement('script');
       s.src = here ? here.replace(/nd-stage\.js.*$/, 'nd-three.min.js?v=158') : '_/theme/nd-three.min.js?v=158';

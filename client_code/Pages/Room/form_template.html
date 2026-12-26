@@ -1,0 +1,56 @@
+<anvil-form layout="WallTracer.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rm-page">
+      <div class="ed-top">
+        <a class="ui-btn ghost icon" anvil:name="back_link" href="#studio" aria-label="Back to the editor"><i class="ic ic-back" aria-hidden="true"></i></a>
+        <div class="fl-head"><h1>Stand in the room</h1><p class="muted small"><span anvil:dom-node="title"></span></p></div>
+        <span class="ed-saved" role="status" anvil:dom-node="saved"></span>
+        <a class="ui-btn" anvil:name="paint_link" href="#studio"><i class="ic ic-palette" aria-hidden="true"></i>Paint list</a>
+        <anvil-component type="Button" name="share_button" prop:text="Share a link" prop:role='["btn", "ic-share"]'></anvil-component>
+        <a class="ui-btn primary" anvil:name="trace_link" href="#studio"><i class="ic ic-headset" aria-hidden="true"></i>Trace on the wall</a>
+      </div>
+      <div class="ui-empty" anvil:name="problem"><i class="ic ic-info" aria-hidden="true"></i><h2>This picture can't be shown</h2><p anvil:dom-node="problem_text"></p><a class="ui-btn" href="#studio">Back to the studio</a></div>
+      <div anvil:name="body">
+        <anvil-component type="WallTracer.Components.RoomScene" name="scene"></anvil-component>
+        <div class="rm-under">
+          <section class="rm-marks" aria-labelledby="rm-marks-h">
+            <h2 id="rm-marks-h">Where to mark your wall</h2>
+            <p class="rm-verdict" role="status" anvil:dom-node="verdict"></p>
+            <dl class="rm-dl">
+              <div><dt>Picture</dt><dd><span anvil:dom-node="f_w"></span> wide, <span anvil:dom-node="f_h"></span> high</dd></div>
+              <div><dt>Floor to its lower edge</dt><dd anvil:dom-node="f_bottom"></dd></div>
+              <div><dt>Left corner to its left edge</dt><dd anvil:dom-node="f_left"></dd></div>
+              <div><dt>Right corner to its right edge</dt><dd anvil:dom-node="f_right"></dd></div>
+              <div><dt>Its upper edge to the ceiling</dt><dd anvil:dom-node="f_top"></dd></div>
+            </dl>
+            <p class="small muted">Mark those edges lightly with a pencil and a level, then line the picture up with them in the headset or the projector.</p>
+            <div class="ui-row"><anvil-component type="Button" name="shot_button" prop:text="Save this view as a picture" prop:role='["btn", "btn-sm", "ic-camera"]'></anvil-component></div>
+          </section>
+          <section class="rm-controls" aria-label="The picture and the wall">
+            <div class="rm-set"><h3>Size and place</h3>
+              <label class="ed-sl"><span>Width</span><input class="ui-range" type="range" min="10" max="400" step="1" data-key="width_cm" anvil:dom-node="s_width" anvil:on-dom:input="self.slide" anvil:on-dom:change="self.slide_end"><output anvil:dom-node="o_width"></output></label>
+              <label class="ed-sl"><span>Left to right</span><input class="ui-range" type="range" min="0" max="400" step="1" data-key="x" anvil:dom-node="s_x" anvil:on-dom:input="self.slide" anvil:on-dom:change="self.slide_end"><output anvil:dom-node="o_x"></output></label>
+              <label class="ed-sl"><span>Height</span><input class="ui-range" type="range" min="0" max="250" step="1" data-key="y" anvil:dom-node="s_y" anvil:on-dom:input="self.slide" anvil:on-dom:change="self.slide_end"><output anvil:dom-node="o_y"></output></label>
+              <p class="small muted">Left to right and height are for the middle of the picture. You can also drag it on the wall. <button type="button" class="wt-textlink" anvil:on-dom:click="self.centre_click">Centre it at eye level</button></p>
+            </div>
+            <div class="rm-set"><h3>Your wall</h3>
+              <div class="rm-dims">
+                <label class="ui-field"><span>Width (<span anvil:dom-node="u1">cm</span>)</span><input type="number" min="1" step="any" data-key="wall_w" anvil:dom-node="n_wall_w" anvil:on-dom:change="self.wall_change"></label>
+                <label class="ui-field"><span>Height (<span anvil:dom-node="u2">cm</span>)</span><input type="number" min="1" step="any" data-key="wall_h" anvil:dom-node="n_wall_h" anvil:on-dom:change="self.wall_change"></label>
+                <div class="ui-seg rm-seg" role="group" aria-label="Units"><button type="button" data-unit="cm" anvil:on-dom:click="self.pick_click">cm</button><button type="button" data-unit="in" anvil:on-dom:click="self.pick_click">in</button></div>
+              </div>
+              <div class="wt-swatches" role="group" aria-label="Wall colour"><button type="button" class="wt-swatch" style="background:#f3efe8" data-wall="#f3efe8" title="Warm white" aria-label="Warm white" anvil:on-dom:click="self.pick_click"></button><button type="button" class="wt-swatch" style="background:#e3ddd3" data-wall="#e3ddd3" title="Greige" aria-label="Greige" anvil:on-dom:click="self.pick_click"></button><button type="button" class="wt-swatch" style="background:#cfd8d3" data-wall="#cfd8d3" title="Sage" aria-label="Sage" anvil:on-dom:click="self.pick_click"></button><button type="button" class="wt-swatch" style="background:#dcc7ab" data-wall="#dcc7ab" title="Sand" aria-label="Sand" anvil:on-dom:click="self.pick_click"></button><button type="button" class="wt-swatch" style="background:#b9c7d6" data-wall="#b9c7d6" title="Dusty blue" aria-label="Dusty blue" anvil:on-dom:click="self.pick_click"></button><button type="button" class="wt-swatch" style="background:#3a3f44" data-wall="#3a3f44" title="Charcoal" aria-label="Charcoal" anvil:on-dom:click="self.pick_click"></button><button type="button" class="wt-swatch" style="background:#262b2c" data-wall="#262b2c" title="Blackboard" aria-label="Blackboard" anvil:on-dom:click="self.pick_click"></button><label class="rm-own" title="Any other colour"><input type="color" value="#f3efe8" aria-label="Any other wall colour" anvil:dom-node="own_wall" anvil:on-dom:change="self.own_wall_change"></label></div>
+            </div>
+            <div class="rm-set"><h3>In the room</h3>
+              <div class="rm-line"><span>Furniture</span><div class="ui-seg rm-seg" role="group" aria-label="Furniture"><button type="button" data-furniture="none" anvil:on-dom:click="self.pick_click">None</button><button type="button" data-furniture="sofa" anvil:on-dom:click="self.pick_click">Sofa</button><button type="button" data-furniture="bed" anvil:on-dom:click="self.pick_click">Bed</button><button type="button" data-furniture="sideboard" anvil:on-dom:click="self.pick_click">Sideboard</button></div></div>
+              <div class="rm-line"><span>For scale</span><div class="ui-seg rm-seg" role="group" aria-label="Person for scale"><button type="button" data-person="170" anvil:on-dom:click="self.pick_click">170 cm adult</button><button type="button" data-person="110" anvil:on-dom:click="self.pick_click">110 cm child</button><button type="button" data-person="0" anvil:on-dom:click="self.pick_click">Nobody</button></div></div>
+              <div class="rm-line"><span>Show</span><div class="ui-seg rm-seg" role="group" aria-label="What hangs there"><button type="button" data-show="painted" anvil:on-dom:click="self.pick_click">Finished</button><button type="button" data-show="paints" anvil:on-dom:click="self.pick_click">Only your paints</button><button type="button" data-show="lines" anvil:on-dom:click="self.pick_click">Tracing lines</button></div></div>
+              <label class="ui-check"><input type="checkbox" data-key="bare" anvil:dom-node="c_bare" anvil:on-dom:change="self.check_change"> White in the picture is the bare wall</label>
+              <label class="ui-check"><input type="checkbox" data-key="marks" anvil:dom-node="c_marks" anvil:on-dom:change="self.check_change"> Show the measurements on the wall</label>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

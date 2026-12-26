@@ -1,0 +1,31 @@
+---
+properties:
+  - name: project_id
+    type: string
+    default_value: ""
+    description: The project to share
+---
+<div class="wt-dialog sl-dialog">
+  <h2 class="dlg-h">Share a link</h2>
+  <div anvil:name="guest_part">
+    <p anvil:dom-node="guest_text"></p>
+    <a class="ui-btn primary" anvil:name="guest_link" href="#auth/signup">Sign up free</a>
+  </div>
+  <div anvil:name="off_part">
+    <p>Show this picture to the person you share the wall with, or to a client. They can stand in the room, see the size and the paints, and make a copy to trace.</p>
+    <p class="muted small">Anyone with the link sees this one picture, its title and size. They don't see your name, notes or other projects. Turn the link off whenever you like.</p>
+    <anvil-component type="Button" name="make_button" prop:text="Make a link" prop:role='["btn", "btn-primary", "ic-share"]'></anvil-component>
+  </div>
+  <div anvil:name="on_part">
+    <label class="ui-field"><span>Anyone with this link can look</span><input type="text" readonly anvil:dom-node="address"></label>
+    <div class="ui-row sl-acts">
+      <anvil-component type="Button" name="copy_button" prop:text="Copy link" prop:role='["btn", "btn-primary", "ic-copy"]'></anvil-component>
+      <a class="ui-btn" anvil:name="open_link" target="_blank" rel="noopener" href="#studio">Open it</a>
+      <anvil-component type="Button" name="stop_button" prop:text="Turn it off" prop:role='["btn", "btn-danger", "ic-x"]'></anvil-component>
+    </div>
+    <p class="small muted" anvil:dom-node="views"></p>
+  </div>
+  <div class="sl-others" anvil:name="others_part"><h3 anvil:dom-node="others_title"></h3>
+    <anvil-component type="RepeatingPanel" name="others_panel" prop:item_template="WallTracer.Items.LinkRow" prop:role='["sl-rows"]'></anvil-component>
+  </div>
+</div>

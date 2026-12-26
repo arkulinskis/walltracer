@@ -25,8 +25,8 @@ class PostCard(PostCardTemplate):
             self.dom_nodes["by"].textContent = mins
         else:
             self.status.visible = False
-            self.dom_nodes["by"].textContent = "by %s%s" % (p.get("by") or "", mins)
-        self.like_button.visible = not yours
+            self.dom_nodes["by"].textContent = "Example" if p.get("demo") else "by %s%s" % (p.get("by") or "", mins)
+        self.like_button.visible = not yours and not p.get("demo")
         self.like_button.text = str(p.get("likes") or 0)
         if p.get("liked"):
             self.like_button.role = ["sc-like", "on", "ic-heart"]
