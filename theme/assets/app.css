@@ -451,7 +451,7 @@ html.ui-modal-open { overflow: hidden; }
 .st-card .wt-thumb { cursor: pointer; }
 .st-card h3 { margin: 2px 4px 0; font-size: 1.12rem; overflow-wrap: anywhere; }
 .st-card .meta { display: flex; gap: 6px 10px; flex-wrap: wrap; font-size: .84rem; color: var(--c-muted); margin: 0 4px; align-items: center; }
-.st-card .acts { display: flex; gap: 8px; margin-top: auto; }
+.st-card .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .st-card .acts .ui-btn.primary { flex: 1; }
 .st-card .done-badge { position: absolute; top: 10px; left: 10px; }
 .st-sec { margin: 34px 0 14px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }

@@ -236,9 +236,9 @@
   /* A length to mark with a tape measure: to half a centimetre, or to an eighth of an inch ("31 1/2 in"). */
   PL.len = function (cm, u) {
     var neg = cm < 0 ? '-' : ''; cm = Math.abs(cm);
-    if (u !== 'in') return neg + Math.round(cm * 2) / 2 + ' cm';
+    if (u !== 'in') return neg + Math.round(cm * 2) / 2 + '\u00a0cm';   // no-break spaces: a length never splits over two lines
     var e = Math.round(cm / 2.54 * 8), whole = Math.floor(e / 8), f = ['', '1/8', '1/4', '3/8', '1/2', '5/8', '3/4', '7/8'][e % 8];
-    return neg + (whole || !f ? whole : '') + (whole && f ? ' ' : '') + f + ' in';
+    return neg + (whole || !f ? whole : '') + (whole && f ? '\u00a0' : '') + f + '\u00a0in';
   };
 
   /* One or two plain sentences about the size, for the room page, the editor and shared links. */

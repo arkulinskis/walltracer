@@ -68,7 +68,7 @@ class Studio(StudioTemplate):
     # ---- the room on top
     def hang(self):
         """The newest project (or the example) on the wall. Only when it changed: drawing a room takes a moment."""
-        projects = self.data.get("projects") or []
+        projects = self.data.get("projects") or self.data.get("device") or []
         p = projects[0] if projects else None
         self.now_project.visible, self.now_example.visible = bool(p), not p
         d = self.dom_nodes

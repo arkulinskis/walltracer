@@ -39,7 +39,7 @@ p = { w: 120, h: 60, source: 'upload', settings: { width_cm: 120, unit: 'cm', ro
 let f = P.facts(p); assert.deepEqual([f.left, f.right, f.bottom, f.top], [90, 190, 115, 75]); assert.ok(f.fits); near(f.share, 0.072);
 // a sofa 84 cm high in the middle (95 to 305 cm); the picture's lower edge at 60 cm: 24 cm hidden
 p.settings.room = { wall_w: 400, wall_h: 250, x: 150, y: 90, furniture: 'sofa' }; assert.equal(P.facts(p).hidden, 24);
-p.settings.room = { wall_w: 100, wall_h: 250, x: 50, y: 145 }; f = P.facts(p); assert.equal(f.left, -10); assert.ok(!f.fits); assert.match(P.verdict(p)[0].text, /10 cm past the left corner/);
+p.settings.room = { wall_w: 100, wall_h: 250, x: 50, y: 145 }; f = P.facts(p); assert.equal(f.left, -10); assert.ok(!f.fits); assert.match(P.verdict(p)[0].text, /10\s*cm past the left corner/);
 
 // black lines with soft grey edges on white: two colours, no grey "paints"
 q = P.quantise(picture(300, 300, (x) => { const m = x % 30; return m === 10 || m === 14 ? [128, 128, 128] : m > 10 && m < 14 ? [20, 20, 20] : [255, 255, 255]; }), 300, 300, 10);
@@ -49,6 +49,6 @@ p.settings.paint = { skip: { [l.rows[0].hex]: false } }; assert.ok(!P.list(q.col
 // a turned picture swaps its sides: 100 wide, 200 high
 near(P.facts({ w: 200, h: 100, settings: { width_cm: 100, rotate: 90 } }).h, 200);
 // tape-measure lengths: 80 cm = 31.496 in = 31 1/2, 135 cm = 53.15 in = 53 1/8, 98.5 cm stays 98.5
-assert.equal(P.len(80, 'in'), '31 1/2 in'); assert.equal(P.len(135, 'in'), '53 1/8 in'); assert.equal(P.len(98.5, 'cm'), '98.5 cm'); assert.equal(P.len(1, 'in'), '3/8 in');
-assert.equal(P.len(-10, 'cm'), '-10 cm'); assert.equal(P.len(0, 'in'), '0 in'); assert.equal(P.len(304.8, 'in'), '120 in');
+assert.equal(P.len(80, 'in').replace(/\u00a0/g, ' '), '31 1/2 in'); assert.equal(P.len(135, 'in').replace(/\u00a0/g, ' '), '53 1/8 in'); assert.equal(P.len(98.5, 'cm').replace(/\u00a0/g, ' '), '98.5 cm'); assert.equal(P.len(1, 'in').replace(/\u00a0/g, ' '), '3/8 in');
+assert.equal(P.len(-10, 'cm').replace(/\u00a0/g, ' '), '-10 cm'); assert.equal(P.len(0, 'in').replace(/\u00a0/g, ' '), '0 in'); assert.equal(P.len(304.8, 'in').replace(/\u00a0/g, ' '), '120 in');
 console.log('ALL OK (wt-plan.js)');

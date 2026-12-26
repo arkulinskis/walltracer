@@ -201,7 +201,7 @@
       floor.position.set(-th / 2, -0.05, DEPTH / 2); floor.castShadow = false; shell.add(floor);
       shell.add(K.at(K.box(W, 0.09, 0.018, 0.006, fr), 0, 0.045, 0.01)); var sk = K.box(DEPTH, 0.09, 0.018, 0.006, fr); sk.rotation.y = Math.PI / 2; shell.add(K.at(sk, -W / 2 + 0.01, 0.045, DEPTH / 2));
       // things nobody sees that keep the low sun out, except through the window
-      var inv = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+      var inv = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: T.DoubleSide });   // both sides: the wall's own edge lies inside these boxes
       [K.at(new T.Mesh(new T.BoxGeometry(W + 4.4, 0.12, DEPTH + 8), inv), 2, H + 0.02, DEPTH / 2 + 3), K.at(new T.Mesh(new T.BoxGeometry(0.1, H, 0.1), inv), -W / 2, H / 2, 0), K.at(new T.Mesh(new T.BoxGeometry(0.1, H, 6), inv), -W / 2 - 0.06, H / 2, DEPTH + 3), K.at(new T.Mesh(new T.BoxGeometry(5, H, 0.1), inv), -W / 2 - 2.6, H / 2, -0.1), K.at(new T.Mesh(new T.BoxGeometry(0.2, H, 0.24), inv), -W / 2 - 0.085, H / 2, 0)].forEach(function (m) { m.castShadow = true; casters.push(m); shell.add(m); });
       A.casters = casters; scene.add(shell);
     }
@@ -298,7 +298,8 @@
       }
       return [v.p[0], v.p[1], v.p[2], v.t[0], v.t[1], v.t[2], v.fov];
     }
-    function aim(jump) { goal = spot(h.name); if (jump || !now || ctx.still) { now = goal.slice(); put(); } }
+    function aim(jump) { goal = spot(h.name); marks.visible = sc.room.marks && !!sc.pic && h.name !== 'near';   // at arm's length a label would fill the view
+      if (jump || !now || ctx.still) { now = goal.slice(); put(); } }
     function put() { cam.position.set(now[0], now[1], now[2]); cam.fov = now[6]; cam.updateProjectionMatrix(); cam.lookAt(now[3], now[4], now[5]); }
 
     A.apply = function (old) {
