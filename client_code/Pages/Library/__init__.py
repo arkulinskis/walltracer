@@ -54,8 +54,9 @@ class Library(LibraryTemplate):
             router.go("edit", p["id"])
 
     def preview(self, stencil):
-        if alert(StencilPreview(stencil=stencil), buttons=[], large=True, role="app-dialog", dismissible=True) == "use":
+        choice = alert(StencilPreview(stencil=stencil), buttons=[], large=True, role="app-dialog", dismissible=True)
+        if choice in ("use", "room"):
             p = wt.store("create", {"stencil_id": stencil["id"], "title": stencil.get("title")})
             if p:
                 state.toast("Added to your studio", "ok")
-                router.go("edit", p["id"])
+                router.go("room" if choice == "room" else "edit", p["id"])

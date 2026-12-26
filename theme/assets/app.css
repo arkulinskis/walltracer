@@ -1166,10 +1166,15 @@ button.ed-way { width: 100%; background: none; border: 0; border-bottom: 1px sol
 }
 @media (max-width: 520px) {
   .rm-stage, .lp-room .rm-stage, .ed-room { height: 320px; }
-  .ed-top .fl-head { flex: 1 1 calc(100% - 70px); }
+  .ed-top .fl-head { flex: 1 1 calc(100% - 70px); } .ed-saved:empty { display: none; }
   .rm-group { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; } .rm-group button { flex: none; }
   .rm-line { grid-template-columns: 1fr; gap: 4px; } .rm-line > .rm-seg { justify-self: stretch; }
   .lp-line { grid-template-columns: 1fr; } .lp-width { grid-template-columns: auto minmax(0, 1fr); } .lp-width output { grid-column: 1 / -1; text-align: left; }
   .pn-head, .pn-row { grid-template-columns: 48px minmax(0, 1fr) 62px 76px; column-gap: 8px; }
   .pn-mini li { grid-template-columns: 26px minmax(0, 1fr) 64px 64px; gap: 8px; }
+}
+@media (max-width: 900px) {  /* one column: picture, settings, then the ways onto the wall */
+  .ed-main:has(.ed-ways) { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  .ed-main > .ed-stage-wrap:has(.ed-ways) { display: contents; }
+  .ed-main .ed-ways { order: 3; } .ed-main .ed-panel { margin-top: 12px; }
 }

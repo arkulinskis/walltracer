@@ -7,7 +7,7 @@ from ...Items.StencilCard import LEVEL
 
 
 class StencilPreview(StencilPreviewTemplate):
-    """A stencil, big, with its level, category, real size and credit. Closes with "use" (Trace this) or None."""
+    """A stencil, big, with its level, category, real size and credit. Closes with "use" (Trace this), "room" (See it in a room) or None."""
 
     def __init__(self, stencil, **properties):
         self.stencil = stencil
@@ -30,6 +30,10 @@ class StencilPreview(StencilPreviewTemplate):
     @handle("close_button", "click")
     def close_button_click(self, **event_args):
         self.raise_event("x-close-alert", value=None)
+
+    @handle("room_button", "click")
+    def room_button_click(self, **event_args):
+        self.raise_event("x-close-alert", value="room")
 
     @handle("use_button", "click")
     def use_button_click(self, **event_args):

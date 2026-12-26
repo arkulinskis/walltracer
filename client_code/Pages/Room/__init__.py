@@ -50,6 +50,8 @@ class Room(RoomTemplate):
         d["verdict"].textContent = " ".join(v["text"] for v in f["verdict"])
         d["verdict"].classList.toggle("bad", any(v["bad"] for v in f["verdict"]))
         d["o_width"].textContent, d["o_x"].textContent, d["o_y"].textContent = f["w"], wt.fmt_len(r["x"], unit), wt.fmt_len(r["y"], unit)
+        d["hint"].textContent, d["hint_try"].textContent = f["hint"]["text"], "Try %s" % f["hint"]["label"]
+        d["hint_try"].hidden = abs(f["hint"]["cm"] - r["width_cm"]) < 1
         if not controls:
             return
         d["s_width"].max = str(max(400, int(r["wall_w"]), int(r["width_cm"])))
@@ -94,6 +96,9 @@ class Room(RoomTemplate):
     def check_change(self, event):
         t = event.currentTarget
         self.scene.patch(**{t.getAttribute("data-key"): bool(t.checked)})
+
+    def hint_click(self, event):
+        self.scene.patch(width_cm=self.scene.facts()["hint"]["cm"])
 
     def centre_click(self, event):
         self.scene.ctl.centre()

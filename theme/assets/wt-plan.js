@@ -241,6 +241,17 @@
     return neg + (whole || !f ? whole : '') + (whole && f ? '\u00a0' : '') + f + '\u00a0in';
   };
 
+  /* The decorator's rule of thumb: two thirds to three quarters of the furniture below it (or 4/7 to 3/4 of an empty wall), and
+     never so high that less than 15 cm is left above and 20 cm below. {lo, hi, cm: a width to try, text} */
+  PL.sizeHint = function (p, room) {
+    room = room || PL.room(p);
+    var u = WT.settings(p.settings).unit, f = PL.FURNITURE[room.furniture], base = f.w || room.wall_w, step = u === 'in' ? 2.54 : 5;
+    var most = Math.max(step, (room.wall_h - f.h - 35) * WT.aspect(p)), hi = Math.min(base * 0.75, most, room.wall_w), lo = Math.min(base * (f.w ? 2 / 3 : 4 / 7), hi);
+    function r(v) { return Math.max(step, Math.round(v / step) * step); }
+    var a = r(lo), b = r(hi), what = f.w ? 'Above a ' + f.label.toLowerCase() + ' of ' + PL.len(f.w, u) : 'On an empty wall of ' + PL.len(room.wall_w, u);
+    return { lo: a, hi: b, cm: r((lo + hi) / 2), text: what + ', ' + (a === b ? 'about ' + PL.len(a, u) : PL.len(a, u) + ' to ' + PL.len(b, u)) + ' wide usually looks balanced. That is a rule of thumb for a framed picture; a mural may fill the wall.' };
+  };
+
   /* One or two plain sentences about the size, for the room page, the editor and shared links. */
   PL.verdict = function (p, room) {
     var f = PL.facts(p, room), u = WT.settings(p.settings).unit, out = [];

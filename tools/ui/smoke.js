@@ -190,7 +190,7 @@
     const pw = 'Wt-smoke-Adm1n-7Qx';
     const fresh = await signUp('Arkadi Admin', 'admin@example.com', pw);
     if (!fresh) await signIn('admin@example.com', pw);
-    for (const t of ['overview', 'showcase', 'stencils', 'feedback', 'users', 'demo']) {
+    for (const t of ['overview', 'showcase', 'reports', 'stencils', 'feedback', 'users', 'demo']) {
       await open('#admin/' + t, /Only admins/);
       if (t === 'stencils' && !$$('.ad-st-wrap .row').length) bad.push('#admin/stencils: no stencils listed');
     }

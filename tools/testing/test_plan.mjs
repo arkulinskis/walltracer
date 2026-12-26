@@ -51,4 +51,7 @@ near(P.facts({ w: 200, h: 100, settings: { width_cm: 100, rotate: 90 } }).h, 200
 // tape-measure lengths: 80 cm = 31.496 in = 31 1/2, 135 cm = 53.15 in = 53 1/8, 98.5 cm stays 98.5
 assert.equal(P.len(80, 'in').replace(/\u00a0/g, ' '), '31 1/2 in'); assert.equal(P.len(135, 'in').replace(/\u00a0/g, ' '), '53 1/8 in'); assert.equal(P.len(98.5, 'cm').replace(/\u00a0/g, ' '), '98.5 cm'); assert.equal(P.len(1, 'in').replace(/\u00a0/g, ' '), '3/8 in');
 assert.equal(P.len(-10, 'cm').replace(/\u00a0/g, ' '), '-10 cm'); assert.equal(P.len(0, 'in').replace(/\u00a0/g, ' '), '0 in'); assert.equal(P.len(304.8, 'in').replace(/\u00a0/g, ' '), '120 in');
+// size hint: sofa 210 cm -> 140 to 157.5, shown as 140 to 160; an empty 400 cm wall -> 228.6 to 300, capped by the height (250 - 35 = 215 x aspect 1 = 215)
+let h = P.sizeHint({ w: 1600, h: 900, settings: { width_cm: 240, room: { wall_w: 400, wall_h: 250, furniture: 'sofa' } } }); assert.deepEqual([h.lo, h.hi, h.cm], [140, 160, 150]);
+h = P.sizeHint({ w: 500, h: 500, settings: { width_cm: 100, room: { wall_w: 400, wall_h: 250, furniture: 'none' } } }); assert.deepEqual([h.lo, h.hi], [215, 215]); assert.match(h.text, /about 215/);
 console.log('ALL OK (wt-plan.js)');

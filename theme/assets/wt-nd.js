@@ -407,7 +407,7 @@
         roomJson: function () { return JSON.stringify(Object.assign({}, room, { width_cm: p.settings.width_cm, wall: p.settings.wall, unit: p.settings.unit })); },
         /* {w, h, left, right, top, bottom, hidden: words; fits, verdict: [{bad, text}]} */
         facts: function () {
-          var f = WT.plan.facts(p, room), u = p.settings.unit, out = { fits: f.fits, verdict: WT.plan.verdict(p, room) };
+          var f = WT.plan.facts(p, room), u = p.settings.unit, out = { fits: f.fits, verdict: WT.plan.verdict(p, room), hint: WT.plan.sizeHint(p, room) }; out.hint.label = WT.plan.len(out.hint.cm, u);
           ['w', 'h', 'left', 'right', 'top', 'bottom', 'hidden'].forEach(function (k) { out[k] = WT.plan.len(f[k], u); });
           return JSON.stringify(out);
         },
