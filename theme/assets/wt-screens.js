@@ -51,7 +51,8 @@
         '<div class="ed-ways"><h3>Before you paint</h3>' + way('room', 'home', 'Stand in the room', 'Your wall, your furniture, day and night, and where to make the pencil marks') +
         way('mockup', 'camera', 'See it on my wall', 'Pin it on a photo of your own wall') + way('paint', 'palette', 'Paint list', 'Which colours, how much of each, what to buy') +
         '<h3>No headset? Other ways onto the wall</h3>' + way('project', 'sun', 'Projector or tablet', 'Drag the corners until it sits straight, or trace over a bright tablet') +
-        way('print', 'print', 'Print at real size', 'Sheets to tape together, or a grid to chalk') + '</div></div>' +
+        way('print', 'print', 'Print at real size', 'Sheets to tape together, or a grid to chalk') +
+        (WT.lapse && WT.lapse.can({ w: P.w, h: P.h, settings: S, done: P.done }) ? '<h3>To show around</h3><button type="button" class="ed-way" data-lapse>' + UI.icon('play') + '<span><b>Time-lapse</b><small>Watch your finished squares appear, and save it as a video</small></span>' + UI.icon('arrow') + '</button>' : '') + '</div></div>' +
         '<div class="ed-panel">' +
         '<div class="ui-card"><h3>' + UI.icon('sparkle') + 'Look</h3><div class="ed-looks">' + WT.LOOKS.map(function (l) {
           return '<button data-look="' + l.key + '" class="' + (l.key === S.look ? 'on' : '') + '"><canvas data-lookcv="' + l.key + '" width="120" height="120"></canvas>' + esc(l.label) + '</button>';
@@ -230,6 +231,7 @@
       if ((b = e.target.closest('[data-color]'))) { set('color', b.getAttribute('data-color'), true); return; }
       if ((b = e.target.closest('[data-wall]'))) { set('wall', b.getAttribute('data-wall'), true); return; }
       if ((b = e.target.closest('[data-trace]'))) { set('trace', b.getAttribute('data-trace'), true); return; }
+      if (e.target.closest('[data-lapse]')) { WT.lapse.open({ id: P.id, title: P.title, w: P.w, h: P.h, source: P.source, settings: S, done: P.done }, img); return; }
       if (e.target.closest('[data-svg]')) {
         try { WT.vector.download(img, S, P.title); UI.toast('SVG saved to your downloads', 'ok'); } catch (err) { UI.toast('That SVG could not be made: ' + err.message, 'error'); }
         return;

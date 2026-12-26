@@ -233,7 +233,13 @@
   PL.coverFrom = function (v, u) { return u === 'in' ? v / PL.FT2 / PL.GAL : +v; };            // sq ft per gallon -> m2 per litre
   PL.coverTo = function (c, u) { return u === 'in' ? Math.round(c * PL.FT2 * PL.GAL) : Math.round(c * 10) / 10; };
   PL.fmtCover = function (c, u) { return PL.coverTo(c, u) + (u === 'in' ? ' sq ft per gallon' : ' m² per litre'); };
-  PL.len = function (cm, u) { return cm < 0 ? '-' + WT.fmtLen(-cm, u) : WT.fmtLen(cm, u); };
+  /* A length to mark with a tape measure: to half a centimetre, or to an eighth of an inch ("31 1/2 in"). */
+  PL.len = function (cm, u) {
+    var neg = cm < 0 ? '-' : ''; cm = Math.abs(cm);
+    if (u !== 'in') return neg + Math.round(cm * 2) / 2 + ' cm';
+    var e = Math.round(cm / 2.54 * 8), whole = Math.floor(e / 8), f = ['', '1/8', '1/4', '3/8', '1/2', '5/8', '3/4', '7/8'][e % 8];
+    return neg + (whole || !f ? whole : '') + (whole && f ? ' ' : '') + f + ' in';
+  };
 
   /* One or two plain sentences about the size, for the room page, the editor and shared links. */
   PL.verdict = function (p, room) {

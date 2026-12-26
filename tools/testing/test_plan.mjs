@@ -48,4 +48,7 @@ p = { w: 300, h: 300, source: 'lettering', settings: { width_cm: 100 } }; l = P.
 p.settings.paint = { skip: { [l.rows[0].hex]: false } }; assert.ok(!P.list(q.colours, p).rows[0].skip, 'your own choice wins');
 // a turned picture swaps its sides: 100 wide, 200 high
 near(P.facts({ w: 200, h: 100, settings: { width_cm: 100, rotate: 90 } }).h, 200);
+// tape-measure lengths: 80 cm = 31.496 in = 31 1/2, 135 cm = 53.15 in = 53 1/8, 98.5 cm stays 98.5
+assert.equal(P.len(80, 'in'), '31 1/2 in'); assert.equal(P.len(135, 'in'), '53 1/8 in'); assert.equal(P.len(98.5, 'cm'), '98.5 cm'); assert.equal(P.len(1, 'in'), '3/8 in');
+assert.equal(P.len(-10, 'cm'), '-10 cm'); assert.equal(P.len(0, 'in'), '0 in'); assert.equal(P.len(304.8, 'in'), '120 in');
 console.log('ALL OK (wt-plan.js)');

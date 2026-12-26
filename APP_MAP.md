@@ -55,6 +55,12 @@ around them with an offset instead of whole files.
   which moves the pose and feeds the depth fix). Saved per browser with the anchor (`walltracer.fit.<id>`), reset on a new
   placement. Right stick forward = into the wall (`pushSel`), left stick direction picks (`SECTOR`), `snapToTip` = tip on
   wall + trigger. The old two-tip snap (touchDepth) is gone. Untested in a real headset.
+- **New Dawn round** (2026-12-25): `wt-plan.js` = all sums (room, facts, colours -> paints -> litres and cans, tape-measure lengths),
+  `wt-nd.js` = the 3D room (`WT.room.mount` low level, `WT.room.open/openId` = a project with saving, `RM.EXAMPLES`), `wt-paint.js` =
+  the numbered map + printed sheet, `wt-lapse.js` = time-lapse video. Python: Components/RoomScene, Pages/Room, Pages/Paint, Pages/See,
+  Dialogs/ShareLink + Report, `server_code/Sharing.py` (tables `share_links`, `reports`). Settings gained `room` and `paint`
+  (cleaned in Projects.py). `nd-stage.js` takes three.js from `WT.three()`, so there is one copy. Price and limits:
+  `server_code/lifetime_config.py`. The trace / headset engine was not changed.
 - **No-headset ways** (2026-11-20, plan APP_MAKER/improvements/walltracer.md): `wt-flat.js` registers three more engine screens
   mounted by Components/Screen: `project` (#project/<id>, CHROMELESS: projector/lightbox with a 4-corner keystone pin, corners
   in UI.store `pin.<id>`), `mockup` (#mockup/<id>: wall photo in IndexedDB `walltracer-mockups`, settings UI.store `mock.<id>`,

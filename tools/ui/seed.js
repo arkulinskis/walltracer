@@ -20,10 +20,10 @@
   await until(() => location.hash.indexOf('#studio') === 0 && window.UI_READY, 'the studio');
   const made = [];
   for (const k of ['leaf', 'rainbow', 'hills']) made.push(await WT.room.copyOf(WT.room.example(k)));
-  await WT.store.update(made[1].id, { settings: { grid: true, cols: 4 } });
+  await WT.store.update(made[1].id, { settings: { grid: true, cols: 4 }, done: ['0,0', '1,0', '2,0', '3,0', '3,1', '2,1', '1,1', '0,1', '0,2', '1,2', '2,2', '3,2'] });
   const link = await UI.api('share_create', made[2].id);
   const id = encodeURIComponent(made[2].id);
-  window.SEED = { room: '#room/' + id, paint: '#paint/' + id, edit: '#edit/' + id, project: '#project/' + id, mockup: '#mockup/' + id, print: '#print/' + id, trace: '#trace/' + id, see: '#see/' + link.link.token };
+  window.SEED = { room: '#room/' + id, paint: '#paint/' + id, edit: '#edit/' + id, project: '#project/' + id, mockup: '#mockup/' + id, print: '#print/' + id, trace: '#trace/' + id, lapse: '#edit/' + encodeURIComponent(made[1].id), see: '#see/' + link.link.token };
   await sleep(500);
   return window.SEED;
 })()

@@ -45,6 +45,11 @@ class ShareLink(ShareLinkTemplate):
     def url(self, link):
         return str(window.location.origin) + str(window.location.pathname) + router.href("see", link["token"])
 
+    @handle("guest_link", "click")
+    def guest_link_click(self, **event_args):
+        self.raise_event("x-close-alert", value=None)
+        router.go("auth", "signup")
+
     @handle("make_button", "click")
     def make_button_click(self, **event_args):
         r = state.call("share_create", self.project_id)

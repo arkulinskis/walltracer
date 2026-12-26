@@ -202,7 +202,7 @@
       shell.add(K.at(K.box(W, 0.09, 0.018, 0.006, fr), 0, 0.045, 0.01)); var sk = K.box(DEPTH, 0.09, 0.018, 0.006, fr); sk.rotation.y = Math.PI / 2; shell.add(K.at(sk, -W / 2 + 0.01, 0.045, DEPTH / 2));
       // things nobody sees that keep the low sun out, except through the window
       var inv = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-      [K.at(new T.Mesh(new T.BoxGeometry(W + 4.4, 0.12, DEPTH + 8), inv), 2, H + 0.045, DEPTH / 2 + 3), K.at(new T.Mesh(new T.BoxGeometry(0.1, H, 6), inv), -W / 2 - 0.06, H / 2, DEPTH + 3), K.at(new T.Mesh(new T.BoxGeometry(5, H, 0.1), inv), -W / 2 - 2.6, H / 2, -0.1), K.at(new T.Mesh(new T.BoxGeometry(0.2, H, 0.24), inv), -W / 2 - 0.085, H / 2, 0)].forEach(function (m) { m.castShadow = true; casters.push(m); shell.add(m); });
+      [K.at(new T.Mesh(new T.BoxGeometry(W + 4.4, 0.12, DEPTH + 8), inv), 2, H + 0.02, DEPTH / 2 + 3), K.at(new T.Mesh(new T.BoxGeometry(0.1, H, 0.1), inv), -W / 2, H / 2, 0), K.at(new T.Mesh(new T.BoxGeometry(0.1, H, 6), inv), -W / 2 - 0.06, H / 2, DEPTH + 3), K.at(new T.Mesh(new T.BoxGeometry(5, H, 0.1), inv), -W / 2 - 2.6, H / 2, -0.1), K.at(new T.Mesh(new T.BoxGeometry(0.2, H, 0.24), inv), -W / 2 - 0.085, H / 2, 0)].forEach(function (m) { m.castShadow = true; casters.push(m); shell.add(m); });
       A.casters = casters; scene.add(shell);
     }
     function makeThings() {
@@ -248,7 +248,7 @@
       g.strokeStyle = g.fillStyle = ink; g.lineWidth = Math.max(2, px * 0.55); g.font = '600 ' + fs + 'px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       function dim(x1, y1, x2, y2, cm, at) {
         if (cm < 1) return;
-        var v = Math.abs(x1 - x2) < 1, k = fs * 0.32, len = Math.hypot(x2 - x1, y2 - y1), txt = WT.fmtLen(cm, sc.unit), tw = g.measureText(txt).width;
+        var v = Math.abs(x1 - x2) < 1, k = fs * 0.32, len = Math.hypot(x2 - x1, y2 - y1), txt = WT.plan.len(cm, sc.unit), tw = g.measureText(txt).width;
         g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); [[x1, y1], [x2, y2]].forEach(function (p) { g.moveTo(p[0] - (v ? k : 0), p[1] - (v ? 0 : k)); g.lineTo(p[0] + (v ? k : 0), p[1] + (v ? 0 : k)); }); g.stroke();
         at = at || 0.5; var mx = x1 + (x2 - x1) * at, my = y1 + (y2 - y1) * at;
         if (len < (v ? fs * 1.8 : tw + fs)) { if (v) mx += tw / 2 + fs * 0.7; else my -= fs; }
@@ -258,7 +258,7 @@
       var gap = fs * 0.75, oy = t > fs * 2 ? t - gap : b + gap, ox = L > fs * 2 ? L - gap : RR + gap;
       dim(L, oy, RR, oy, f.w); dim(ox, t, ox, b, f.h);
       var fx = L + Math.min((RR - L) * 0.2, 25 * px); dim(fx, b, fx, foot, f.bottom);
-      var ly = t + (b - t) * 0.8; if (f.left <= f.right) dim(0, ly, L, ly, f.left, f.left > 110 ? 0.25 : 0.5); else dim(RR, ly, c.width, ly, f.right);
+      var ly = t + (b - t) * 0.12; if (f.left <= f.right) dim(0, ly, L, ly, f.left, f.left > 110 ? 0.25 : 0.5); else dim(RR, ly, c.width, ly, f.right);
       if (marks.material.map) marks.material.map.dispose();
       var tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = R.capabilities.getMaxAnisotropy(); marks.material.map = tx; marks.material.needsUpdate = true;
       marks.scale.set(W / 100, H / 100, 1); marks.position.y = H / 200;

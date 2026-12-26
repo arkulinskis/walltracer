@@ -11,7 +11,8 @@ For DIY muralists, parents painting a kid's room, sign painters, and anyone hang
 ## What it does
 
 **For everyone (no account needed):**
-- **Landing page:** the promise, an illustrated hero, how it works, "better than a projector", features, the most-loved Showcase walls, FAQ.
+- **Landing page:** the promise, labelled example murals in the 3D room with a width slider and their paints, how it works, five ways onto
+  the wall, features, real Showcase walls, FAQ, the videos.
 - **Studio** (`#studio`, home): your projects as cards (preview on the project's wall colour, real size, look, minutes traced,
   grid progress, Trace / Adjust / more: finished, share, duplicate, delete). New from a picture (button or drag-and-drop anywhere),
   from the library, or lettering. Visitors' projects live in the browser (IndexedDB); once signed in, "Save to my account" moves them.
@@ -37,6 +38,18 @@ For DIY muralists, parents painting a kid's room, sign painters, and anyone hang
   On any screen: the same steps in a 3D **practice room** (click to place, drag/scroll/Q/E to adjust, a pencil that draws on the
   virtual wall, keyboard shortcuts). Minutes, squares and size are saved every minute and at the end; a summary offers
   "It's finished!" (confetti, then share).
+- **Stand in the room** (`#room/<id>`, `theme/assets/wt-nd.js`, Components/RoomScene): the project's picture at true size on a wall with
+  your measurements, with furniture (sofa, bed, sideboard), a person for scale, daylight, low sun and a lamp at night, five places to
+  stand, drag to move it, and the distances to mark on the real wall (half centimetres or eighths of an inch). Also on top of the
+  studio, behind "In the room" in the editor, and with labelled examples on the landing page. Uses the app's own three.js r158.
+- **Paint list** (`#paint/<id>`, `wt-paint.js`, sums in `wt-plan.js`, tested by `tools/testing/test_plan.mjs`): colours, area, amount and
+  cans per colour. Assumes 2 coats, 8 m² per litre and 10% spare until you change it; amounts are rounded up. Printed sheet and numbered
+  map belong to lifetime access (page check).
+- **Shared links** (`#see/<token>`, `server_code/Sharing.py`): one project, read-only, without the owner's name or notes; turn it off
+  any time. 2 at a time, 25 with lifetime access (server check). Every shared link and Showcase wall has a Report button; Admin, Reports
+  takes it down (a blocked link stays blocked). Demo Showcase walls are labelled Example.
+- **Time-lapse** (`wt-lapse.js`, in the editor once 2 grid squares are ticked): the squares appear in the order you ticked them; saved as
+  a video in the browser.
 - **No headset? Other ways onto the wall** (`theme/assets/wt-flat.js`, linked from the editor and the trace intro):
   **Projector or tablet** (`#project/<id>`, full screen: the picture with a 4-corner keystone pin for any projector or TV,
   hide (H), lock (L), full screen (F), screen kept awake, **Lightbox** = dark lines on white for paper over a tablet; corners

@@ -1042,7 +1042,7 @@ anvil-dropzone { display: contents; }
 .rm-dl dd { margin: 0; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
 .rm-set + .rm-set { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--c-line); }
 .rm-set h3 { font-size: 1.08rem; margin: 0 0 12px; }
-.rm-page .ed-sl { grid-template-columns: 110px minmax(0, 1fr) 64px; }
+.rm-page .ed-sl { grid-template-columns: 110px minmax(0, 1fr) 84px; }
 .rm-dims { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 14px; }
 .rm-dims .ui-field { width: 130px; }
 .rm-seg { flex-wrap: wrap; border-radius: 22px; }
@@ -1117,6 +1117,9 @@ anvil-dropzone { display: contents; }
 .ed-way { display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--c-line); color: var(--c-ink); text-decoration: none; }
 .ed-way .ui-ic { color: var(--c-brand); width: 22px; height: 22px; } .ed-way .ui-ic:last-child { color: var(--c-muted); width: 16px; height: 16px; }
 .ed-way b { display: block; font-size: .96rem; } .ed-way small { color: var(--c-muted); font-size: .85rem; }
+button.ed-way { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--c-line); text-align: left; font: inherit; cursor: pointer; }
+.lapse { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; border-radius: var(--radius-sm); }
+.gd-need .ui-card { background: none; border: 0; box-shadow: none; padding: 6px 0; }
 .ed-way:hover b { text-decoration: underline; text-underline-offset: 3px; }
 
 /* studio */

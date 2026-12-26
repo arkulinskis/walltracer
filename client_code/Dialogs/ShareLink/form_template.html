@@ -5,11 +5,11 @@ properties:
     default_value: ""
     description: The project to share
 ---
-<div class="wt-dialog sl-dialog">
+<div class="ui wt-dialog sl-dialog">
   <h2 class="dlg-h">Share a link</h2>
   <div anvil:name="guest_part">
     <p anvil:dom-node="guest_text"></p>
-    <a class="ui-btn primary" anvil:name="guest_link" href="#auth/signup">Sign up free</a>
+    <anvil-component type="Button" name="guest_link" prop:text="Sign up free" prop:role='["btn", "btn-primary"]'></anvil-component>
   </div>
   <div anvil:name="off_part">
     <p>Show this picture to the person you share the wall with, or to a client. They can stand in the room, see the size and the paints, and make a copy to trace.</p>

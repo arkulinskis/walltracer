@@ -156,7 +156,8 @@ def copy(text, done):
 
 def show_len(cm, unit):
     """Centimetres -> the number for an input in cm or inches."""
-    return str(round(cm / 2.54, 1) if unit == "in" else round(cm, 1))
+    text = "%.1f" % (cm / 2.54 if unit == "in" else cm)
+    return text[:-2] if text.endswith(".0") else text
 
 
 def read_len(text, unit):
