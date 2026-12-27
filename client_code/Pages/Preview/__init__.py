@@ -24,7 +24,7 @@ class Preview(PreviewTemplate):
         if ok:
             window.document.title = "%s · preview" % r["title"]
             d["title"].textContent = r["title"]
-            d["lead"].textContent = "%s. Version %d, sent %s%s." % (r["size"], r["version"], state.short_date(r["created"]), " by " + r["painter"] if r["painter"] else "")
+            d["lead"].textContent = "%s. Version %d, sent %s%s" % (r["size"], r["version"], state.short_date(r["created"]), " by " + r["painter"] if r["painter"] else "")
             d["note"].textContent = r["note"]
             self.note_box.visible = bool(r["note"])
             wt.WT.map.compare(d["compare"], r["before"], r["after"], r["title"])

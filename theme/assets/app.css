@@ -1193,6 +1193,7 @@ button.ed-way { width: 100%; background: none; border: 0; border-bottom: 1px sol
 .wl-mark { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; z-index: 3; }
 .wl-mark i { position: absolute; inset: 9px; background: linear-gradient(#ffe14d, #ffe14d) center / 100% 30% no-repeat, linear-gradient(#ffe14d, #ffe14d) center / 30% 100% no-repeat; transform: rotate(8deg); filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
 .wl-mark span { position: absolute; left: 32px; top: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #1b1816; color: #ffe14d; font: 700 .82rem/22px var(--font-body); text-align: center; }
+.wl-mark.l span { left: auto; right: 32px; }
 .wl-mark:disabled { cursor: default; }
 .wl-mark:focus-visible { outline: 3px solid var(--c-brand); outline-offset: 2px; border-radius: 50%; }
 .wl-mark.on span { background: #2f7d4f; color: #fff; }
@@ -1200,10 +1201,10 @@ button.ed-way { width: 100%; background: none; border: 0; border-bottom: 1px sol
 .ui .wl-page .anvil-role-wl-rows, .anvil-role-wl-rows { margin: 0; padding: 0; }
 .wl-row { display: flex; gap: 12px 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--c-line); }
 .wl-main { flex: 1; min-width: 0; overflow-wrap: anywhere; } .wl-main small { display: block; color: var(--c-muted); margin-top: 2px; } .wl-main > b { display: block; }
-.wl-letter { width: 30px; height: 30px; border-radius: 50%; background: #1b1816; color: #ffe14d; display: grid; place-items: center; flex: none; }
+.wl-letter { width: 30px; height: 30px; border-radius: 50%; background: #3a322b; color: #ffe14d; display: grid; place-items: center; flex: none; }
 .wl-markrow .wl-main input { min-height: 40px; padding: 6px 10px; }
 .wl-acts { margin: 16px 0; }
-.wl-how { margin: 0; } .wl-how > div { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid var(--c-line); }
+.wl-how { margin: 0; } .wl-hr { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid var(--c-line); }
 .wl-how dt { font-weight: 650; } .wl-how dd { margin: 0; max-width: 68ch; }
 .wl-invite { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 18px 0 12px; } .wl-invite .ui-field { flex: 0 1 280px; }
 .wl-prev { flex-wrap: wrap; } .wl-prev img { width: 92px; height: 66px; object-fit: cover; border-radius: 8px; background: #fff; flex: none; } .wl-prev .wl-main { flex-basis: 180px; }
@@ -1246,8 +1247,9 @@ button.ed-way { width: 100%; background: none; border: 0; border-bottom: 1px sol
 .wl-intro { text-align: left; display: grid; gap: 10px; margin: 16px 0; } .wl-intro p, .wl-intro label { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0; } .wl-intro p > span { flex: 1; min-width: 200px; } .wl-intro .ui-ic { width: 20px; height: 20px; flex: none; }
 /* the landing room: stop for the night */
 .wl-night .wl-mark { cursor: pointer; } .wl-night .wl-mark:disabled { pointer-events: none; }
-.wl-nbar { position: absolute; left: 14px; bottom: 14px; z-index: 4; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; max-width: calc(100% - 28px); } .wl-nbar p { margin: 0; background: rgba(24, 21, 19, .92); color: #fff; padding: 10px 14px; border-radius: 12px; max-width: 46ch; }
+.wl-nbar { position: absolute; left: 14px; top: 14px; z-index: 4; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; max-width: calc(100% - 28px); } .wl-nbar p { margin: 0; background: rgba(24, 21, 19, .92); color: #fff; padding: 10px 14px; border-radius: 12px; max-width: 46ch; }
 @media (max-width: 860px) {
-  .wl-two, .wl-join { grid-template-columns: minmax(0, 1fr); } .wl-how > div { grid-template-columns: minmax(0, 1fr); }
+  .wl-two, .wl-join { grid-template-columns: minmax(0, 1fr); } .wl-hr { grid-template-columns: minmax(0, 1fr); }
   .wl-invite .ui-field, .wl-invite > * { flex: 1 1 100%; }
+  .wl-nbar { left: 10px; top: 10px; max-width: calc(100% - 20px); } .wl-nbar p { padding: 8px 12px; font-size: .93rem; line-height: 1.4; }
 }

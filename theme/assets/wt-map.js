@@ -7,6 +7,7 @@
 (function () {
   'use strict';
   var WT = window.WT, MP = WT.map = {}, esc = UI.esc;
+  WT.previewDraft = null;   // {id, before, after, thumb, size}: from #mockup to #client, in memory only
 
   function wallCanvas(img, p, W, H, x, y, w, h, faint) {
     var s = WT.settings(p.settings), c = WT.canvas(W, H), g = c.getContext('2d'); g.fillStyle = s.wall; g.fillRect(0, 0, W, H);
@@ -20,9 +21,10 @@
   /* "12 cm left of the left edge, 5 cm below the top edge": what you measure with a tape. m in metres from the middle. */
   MP.where = function (m, w, h, u) {
     function L(v) { return WT.plan.len(Math.abs(v) * 100, u); }
+    if (Math.abs(m.y - h / 2) < 0.0025) { var top = 'level with its top edge'; }
     var l = m.x + w / 2, r = m.x - w / 2, t = h / 2 - m.y, b = -h / 2 - m.y, out = [];
     out.push(l < 0 ? L(l) + ' left of the picture\'s left edge' : r > 0 ? L(r) + ' right of its right edge' : L(l) + ' in from its left edge');
-    out.push(t < 0 ? L(t) + ' above its top edge' : b > 0 ? L(b) + ' below its lower edge' : L(t) + ' down from its top edge');
+    out.push(top ? top : t < 0 ? L(t) + ' above its top edge' : b > 0 ? L(b) + ' below its lower edge' : L(t) + ' down from its top edge');
     return out.join(', ');
   };
   MP.marks = function (el, p, o) {
@@ -53,7 +55,7 @@
         });
         if (had != null) { var f = box.querySelector('[data-i="' + had + '"]'); if (f) f.focus({ preventScroll: true }); }
       }
-      function place(b, m) { b.style.left = (m.x - view.x) / view.w * 100 + '%'; b.style.top = (view.y - m.y) / view.h * 100 + '%'; }
+      function place(b, m) { b.style.left = (m.x - view.x) / view.w * 100 + '%'; b.style.top = (view.y - m.y) / view.h * 100 + '%'; b.classList.toggle('l', (m.x - view.x) / view.w > 0.86); }
       function flush() {
         clearTimeout(tmr); if (!dirty) return; dirty = false;
         WT.store.update(p.id, { hold: JSON.parse(ctl.hold()) }).then(function () { if (says) says('Saved'); }, function (e) { dirty = true; if (says) says('Not saved'); UI.toast('The marks were not saved: ' + ((e && e.message) || e), 'error'); });
@@ -176,7 +178,7 @@
       if (!ready()) { bar('The 3D room is still loading. Try again in a moment.', ['go', 'Try again']); return; }
       var r = room.room(), p = room.project(), z = WT.sizeCm(p), w = z.w / 100, h = z.h / 100, g = 0.09; look = room.viewName();
       was = { person: r.person, marks: r.marks, light: r.light, x: r.x, y: r.y }; home = { x: r.x, y: r.y }; off = NIGHT; hit = []; on = true;
-      marks = [[-w / 2 - g, h * 0.42], [w / 2 + g, h * 0.27], [w / 2 + g, -h * 0.4], [-w / 2 - g, -h * 0.3]].map(function (q, i) { return { x: q[0], y: q[1], z: 0, name: WT.marks.NAMES[i] }; });
+      marks = [[-w / 2 - g, h * 0.1], [w / 2 + g, h * 0.16], [w / 2 + g, -h * 0.32], [-w / 2 - g, -h * 0.42]].map(function (q, i) { return { x: q[0], y: q[1], z: 0, name: WT.marks.NAMES[i] }; });
       room.patch({ person: 0, marks: false, light: 'lamp' }, true); room.view('front');
       host.querySelectorAll('.wl-mark').forEach(function (b) { b.remove(); });
       marks.forEach(function (m, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'wl-mark'; b.disabled = true; b.setAttribute('data-i', i); b.innerHTML = '<i aria-hidden="true"></i><span>' + m.name + '</span>'; b.setAttribute('aria-label', 'Touch mark ' + m.name); host.appendChild(b); });

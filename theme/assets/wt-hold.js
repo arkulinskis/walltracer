@@ -14,7 +14,7 @@
      lost()                the saved spot was not found: point to the marks
      placed()              true once the marks put the picture back: a late answer about the old spot is ignored
      recentred()           the headset moved its zero point and nothing held the picture: this session's mark places are dropped
-     busy() / sub()        marks are being touched / the line of help in the menu
+     busy() / sub()        marks are being touched / the line of help in the menu (and at the top of the practice room)
      intro() / summary()   the lines on the web page before and after a session
      tips(hand)            the controller labels while marks are being touched
      frame(dt) / tick(dt)  every headset frame / every frame: steady controller tip, break timer
@@ -96,7 +96,7 @@
     }
     function dot(p, text, col) {
       var g = new T.Group(), m = new T.Mesh(new T.SphereGeometry(0.007, 14, 10), new T.MeshBasicMaterial({ color: col || 0xffe14d, depthTest: false })); m.renderOrder = 40;
-      var l = label(String(text).slice(0, 2), '#ffe14d'); l.position.set(0, 0.045, 0); g.add(m, l); g.position.copy(p); A.scene.add(g); dots.push(g);
+      var l = label(String(text).slice(0, 2), '#ffe14d'); l.position.set(0, 0.045, 0); if (st.mode !== 'xr') { l.scale.setScalar(0.1); l.position.y = 0.1; } g.add(m, l); g.position.copy(p); A.scene.add(g); dots.push(g);
     }
     function wipe(list) { list.forEach(function (d) { A.scene.remove(d); d.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }); list.length = 0; }
     function tape(p, normal) {   // the practice room's own tape cross, stuck to its wall

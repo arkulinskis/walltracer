@@ -10,7 +10,11 @@ class ShopRow(ShopRowTemplate):
         super().__init__(**properties)
         x, d = self.item, self.dom_nodes
         d["box"].checked = x["have"]
-        d["name"].textContent = x["name"] + (" (colours %s)" % ", ".join(str(n) for n in x["nos"]) if len(x["nos"]) > 1 else "")
+        d["dot"].hidden = not x["hex"]
+        if x["hex"]:
+            d["dot"].style.background = x["hex"][0]
+        name = "Colour %d" % x["nos"][0] if x["hex"] and x["name"] == x["hex"][0] else x["name"]
+        d["name"].textContent = name + (" (colours %s)" % ", ".join(str(n) for n in x["nos"]) if len(x["nos"]) > 1 else "")
         d["buy"].textContent = x["buyText"]
 
     def tick(self, event):

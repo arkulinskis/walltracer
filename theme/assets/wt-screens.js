@@ -888,6 +888,7 @@
 
     /* ================================================================== flat mode: HUD, toolbar, mouse + keys */
     function hint() {
+      if (X && X.busy()) return X.sub();
       if (st.phase === 'place') return 'Click the wall (or the table) to put your picture there.';
       if (st.phase === 'adjust') return 'Step 1: drag to move · scroll to resize · Q / E to turn · then Next.';
       if (st.phase === 'fit') return 'Step 2: click a corner or edge · scroll or ↑ ↓ to push it in or out · ← → next point.';

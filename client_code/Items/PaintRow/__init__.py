@@ -26,9 +26,9 @@ class PaintRow(PaintRowTemplate):
         d_skip.textContent = "Paint it" if r["skip"] else "Leave it bare"
         state.set_attr(self.skip, "aria-label", "%s: colour %d" % (d_skip.textContent, r["no"]))
 
-        self.done.visible = not r["skip"]
+        self.done.visible, self.skip.visible = not r["skip"], not r["done"]
         self.row.classes["wl-painted"] = r["done"]
-        d["done_text"].textContent = "Finished ✓" if r["done"] else "Mark finished"
+        d["done_text"].textContent = "Finished ✓" if r["done"] else "Finished"
         state.set_attr(self.done, "aria-pressed", "true" if r["done"] else "false")
         state.set_attr(self.done, "aria-label", "Colour %d is finished" % r["no"])
 

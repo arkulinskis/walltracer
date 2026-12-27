@@ -867,19 +867,19 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="4rxd8g8" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=9c72f18e53">
-    <link rel="stylesheet" href="_/theme/app.css?v=488a710714">
+    <link rel="stylesheet" href="_/theme/app.css?v=f370d95536">
     <script src="_/theme/app-kit.js?v=be0fc81ea1"></script>
     <script src="_/theme/wt-kit.js?v=e7da4b2de5"></script>
     <script src="_/theme/wt.js?v=4b5a743cfa"></script>
     <script src="_/theme/imagetracer.js?v=4c966c169d"></script>
     <script src="_/theme/wt-vector.js?v=016f26341a"></script>
     <script src="_/theme/ark-music.js?v=4ee0f1e082"></script>
-    <script src="_/theme/wt-screens.js?v=6c50eed678"></script>
+    <script src="_/theme/wt-screens.js?v=679a5104a3"></script>
     <script src="_/theme/wt-plan.js?v=af4544b31c"></script>
     <script src="_/theme/wt-wall.js?v=951b59e5c5"></script>
-    <script src="_/theme/wt-tools.js?v=eefe40a90a"></script>
-    <script src="_/theme/wt-map.js?v=4db6748c46"></script>
-    <script src="_/theme/wt-hold.js?v=458e9ad398"></script>
+    <script src="_/theme/wt-tools.js?v=c0fd13e85c"></script>
+    <script src="_/theme/wt-map.js?v=587022b8e3"></script>
+    <script src="_/theme/wt-hold.js?v=288e828c91"></script>
     <script defer src="_/theme/wt-nd.js?v=ea2b82e047"></script>
     <script src="_/theme/wt-paint.js?v=69bf011917"></script>
     <script src="_/theme/wt-lapse.js?v=b0ba0e648a"></script>

@@ -80,7 +80,8 @@
       if (o.labels === false) return;
       var t = (on ? '✓ ' : '') + Z.name(z), fs = Math.max(11, Math.min(W / 32, w / (t.length * 0.62), h * 0.4)), tw;
       g.font = '700 ' + fs + 'px Inter, Arial, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; tw = g.measureText(t).width;
-      g.fillStyle = 'rgba(24, 21, 19, .82)'; g.fillRect(x + lw * 2, y + lw * 2, tw + fs * 0.9, fs * 1.55); g.fillStyle = '#fff'; g.fillText(t, x + lw * 2 + fs * 0.45, y + lw * 2 + fs * 0.82);
+      g.fillStyle = 'rgba(24, 21, 19, .82)'; var ly = y + h - lw * 2 - fs * 1.55;   // bottom left: the grid's own names sit top left
+      g.fillRect(x + lw * 2, ly, tw + fs * 0.9, fs * 1.55); g.fillStyle = '#fff'; g.fillText(t, x + lw * 2 + fs * 0.45, ly + fs * 0.82);
     });
     g.restore();
     return pl;
