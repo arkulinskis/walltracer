@@ -738,6 +738,7 @@ html.ui-modal-open { overflow: hidden; }
 .anvil-role-sh-stars.anvil-role-faint { color: var(--c-faint); letter-spacing: 0; }
 .lp-signup { margin: 14px 0 0; }
 @media (max-width: 720px) { .anvil-role-sh-shelf > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } }
+.ui-empty .ui-btn .ic { color: inherit; width: 18px; height: 18px; margin: 0; }
 .ui-empty > .ic { width: 34px; height: 34px; color: var(--c-faint); margin-bottom: 8px; }
 
 /* ---- reading pages, dialogs, profile, admin (component version) */

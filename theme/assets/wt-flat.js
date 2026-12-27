@@ -422,7 +422,7 @@
           '<p class="small muted" style="margin:10px 0 0">Drag the four corners onto the spot you want (or onto the marks you drew on the wall). Drag the middle to move it.</p>' +
           (hasMarks(P) ? '<div class="ui-row" style="margin-top:8px"><button class="ui-btn sm" data-mk="marks" aria-pressed="false">' + UI.icon('target') + 'Line up on my marks</button><span class="small" role="status" data-dotsay></span></div>' : '')
           : '<label class="mk-empty"><input type="file" accept="image/*" data-file hidden>' + UI.icon('camera') +
-          '<b>Add a photo of your wall</b><span>Stand straight in front of it. The photo stays in this browser and is never uploaded.</span><span class="ui-btn primary">' + UI.icon('upload') + 'Choose a photo</span></label>') +
+          '<b>Add a photo of your wall</b><span>Stand straight in front of it. The photo stays in this browser until you send a preview to a client.</span><span class="ui-btn primary">' + UI.icon('upload') + 'Choose a photo</span></label>') +
         '</div><div class="ed-panel">' +
         '<div class="ui-card"><h3>' + UI.icon('camera') + 'Wall photo</h3><div class="ui-row">' +
         '<label class="ui-btn sm"><input type="file" accept="image/*" data-file hidden>' + UI.icon('upload') + (has ? 'Another photo' : 'Choose a photo') + '</label>' +

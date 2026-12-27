@@ -48,12 +48,24 @@ For DIY muralists, parents painting a kid's room, sign painters, and anyone hang
 - **Shared links** (`#see/<token>`, `server_code/Sharing.py`): one project, read-only, without the owner's name or notes; turn it off
   any time. 2 at a time, 25 with lifetime access (server check). Every shared link and Showcase wall has a Report button; Admin, Reports
   takes it down (a blocked link stays blocked). Demo Showcase walls are labelled Example.
-- **Time-lapse** (`wt-lapse.js`, in the editor once 2 grid squares are ticked): the squares appear in the order you ticked them; saved as
-  a video in the browser.
+- **Marks and a second painter** (`#hold/<id>`, `wt-wall.js`, `wt-hold.js`, `server_code/Crew.py`): save where 3 to 6 marks sit on the
+  wall; next day touch them again and the picture goes back, with the error in mm and a word about a mark that was moved or swapped.
+  Headset, practice room, projector and wall photo. A link lets one other member paint the same wall (`#join/<token>`); every tick
+  is kept with who made it, and you can end it. 1 painter at a time, 10 with lifetime access (server check).
+- **One colour at a time**: headset, practice room, projector, print and paint list show only the colour you paint now; tick it off and go on.
+- **Ladder zones** (`#ladder/<id>`): the wall split by what you reach, with few ladder moves. Planning help only.
+- **Bent walls** (editor, "Shape of the wall"): corner, slope or column. The headset and the practice room fold the picture, print draws the fold line.
+- **Client previews** (`#client/<id>`, `#preview/<token>`, `server_code/Previews.py`): the design on a photo of the wall, before and after,
+  on a private link where the client approves or asks for a change without an account. A preview, not a contract. The two pictures
+  are stored on the server. 2 open at a time, 40 with lifetime access (server check).
+- **Break reminder** in the headset and on the projector page; never on a ladder.
+- **Headset or projector** (`#cost`): your own numbers, example prices with their source and date.
+- **Time-lapse** (`wt-lapse.js`, in the editor once 2 grid squares are ticked): the squares appear in the order you ticked them, with your
+  own photos in between (kept in this browser), as a wide or upright video. A web page can't film inside the headset; the headset's own recorder can.
 - **No headset? Other ways onto the wall** (`theme/assets/wt-flat.js`, linked from the editor and the trace intro):
   **Projector or tablet** (`#project/<id>`, full screen: the picture with a 4-corner keystone pin for any projector or TV,
   hide (H), lock (L), full screen (F), screen kept awake, **Lightbox** = dark lines on white for paper over a tablet; corners
-  saved per project in this browser); **See it on my wall** (`#mockup/<id>`: a photo of your wall, kept in this browser only,
+  saved per project in this browser); **See it on my wall** (`#mockup/<id>`: a photo of your wall, kept in this browser unless you send a client preview,
   with the picture pinned by its corners, "place at real size" from the wall's width, tracing lines or finished picture,
   opacity, Download picture; also the doodle-grid helper); **Print at real size** (`#print/<id>`: A4 / Letter tiles with
   overlap, page names, corner ticks and a 5 cm check bar, a map page first; plus a one-page **grid sheet** with each square's

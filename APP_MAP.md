@@ -69,6 +69,12 @@ around them with an offset instead of whole files.
   (unit square -> 4 corners), `PIN.css` = matrix3d for a canvas whose picture rect sits at (ox, oy). Links: editor
   `.ed-ways`, trace intro `.tr-ways`, Guide "No headset at all?". Test hook `window.WT_FLAT`. Real printing and a real
   projector are untested (headless can't print).
+- **New Dawn round 2** (2026-12-27): `wt-wall.js` = sums only (WT.marks: rigid fit without scaling, moved / swapped marks; WT.bend; WT.ladder;
+  WT.cost), tested by `tools/testing/test_wall.mjs`. `wt-tools.js` = WT.only (one colour), WT.zones, WT.finish (ticks), WT.rest (breaks).
+  `wt-hold.js` = the "Wall tools" add-on of the trace screen; its header lists every hook that `wt-screens.js` calls (`X.`). `wt-map.js` = the
+  pictures on #hold, #ladder, #client and the landing demo. Server: `Crew.py` (table `crew`), `Previews.py` (table `previews`),
+  `projects` + `hold`, `traced`, `painted`. **Saves:** inside a transaction read rows again and let TransactionConflict pass; never catch
+  it with a wide `except` (common.row_by_id used to, and saves got lost). Client Python calls the server with `state.ask` (gives a dict).
 <!-- /NOTES -->
 
 ## Pages (`client_code/router.py`)
