@@ -516,6 +516,8 @@ def admin_lifetime_settings(changes):
 def _get(row_id):
     try:
         return app_tables.lifetime_purchases.get_by_id(row_id)
+    except tables.TransactionConflict:
+        raise
     except Exception:
         return None
 

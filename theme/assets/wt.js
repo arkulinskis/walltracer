@@ -40,7 +40,7 @@
   WT.DEFAULTS = { look: 'lines', detail: 50, levels: 4, contrast: 0, brightness: 0, color: '#00e5ff', thickness: 2, halo: true, invert: false,
     mirror: false, rotate: 0, opacity: 0.85, grid: false, cols: 4, labels: true, marks: true, marks_hidden: true, width_cm: 100, unit: 'cm',
     pencil: 'right', blink: 0, wall: '#f3efe8', rot: 0, smooth: true, trace: 'logo',
-    room: {}, paint: {} };  // the room it hangs in and the paint list (wt-plan.js fills in the defaults)
+    room: {}, paint: {}, bend: {}, ladder: {} };  // the room it hangs in and the paint list (wt-plan.js fills in the defaults)
   WT.settings = function (s) {
     var o = {};
     Object.keys(WT.DEFAULTS).forEach(function (k) { o[k] = s && s[k] != null ? s[k] : WT.DEFAULTS[k]; });
@@ -486,11 +486,18 @@
   }); }
   function dDel(id) { return tx('readwrite', function (st) { if (st) st.delete(id); else delete MEM[id]; return { result: true }; }); }
   function summary(rec) { var o = {}; Object.keys(rec).forEach(function (k) { if (k !== 'image') o[k] = rec[k]; }); return o; }
+  function applyTicks(rec, ch) {
+    var add = (ch && ch.add) || [], del = (ch && ch.del) || [], t = Math.round(Date.now() / 1000), times = Object.assign({}, rec.traced);
+    rec.done = (rec.done || []).filter(function (c) { return del.indexOf(c) < 0; });
+    del.forEach(function (c) { delete times[c]; });
+    add.forEach(function (c) { if (rec.done.indexOf(c) < 0) rec.done.push(c); if (!times[c]) times[c] = [t, 0]; });
+    rec.traced = times;
+  }
   function nowIso() { return new Date().toISOString(); }
   function newRec(data) {
     var t = nowIso();
     return { id: 'd_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), title: (data.title || 'Untitled wall').slice(0, 80),
-      image: data.image, thumb: data.thumb || null, w: data.w || 1000, h: data.h || 1000, settings: WT.settings(data.settings), done: data.done || [],
+      image: data.image, thumb: data.thumb || null, w: data.w || 1000, h: data.h || 1000, settings: WT.settings(data.settings), done: data.done || [], traced: data.traced || {}, painted: data.painted || {}, hold: data.hold || {},
       minutes: data.minutes || 0, sessions: data.sessions || 0, status: data.status || 'tracing', notes: data.notes || '', source: data.source || 'upload',
       stencil_id: data.stencil_id || null, created: t, updated: t, last_traced: null, device: true };
   }
@@ -506,7 +513,7 @@
       return dAll().then(function (dev) {
         dev = dev.map(summary).sort(byUpdated);
         if (!UI.me) return { projects: dev, stats: stats(dev), device: [], local: true };
-        return UI.api('list_projects').then(function (r) { return { projects: r.projects, stats: r.stats, device: dev, local: false }; });
+        return UI.api('list_projects').then(function (r) { return { projects: r.projects, shared: r.shared || [], stats: r.stats, device: dev, local: false }; });
       });
     },
     get: function (id) {
@@ -527,27 +534,39 @@
       if (!WT.isDevice(id)) return UI.apiQuiet('update_project', id, patch).then(function (r) { return r.project; });
       return dGet(id).then(function (rec) {
         if (!rec) throw new Error('That project isn\'t on this device any more.');
-        Object.keys(patch).forEach(function (k) { rec[k] = k === 'settings' ? WT.settings(Object.assign({}, rec.settings, patch.settings)) : patch[k]; });
+        Object.keys(patch).forEach(function (k) {
+          if (k === 'done_changes') applyTicks(rec, patch[k]);
+          else rec[k] = k === 'settings' ? WT.settings(Object.assign({}, rec.settings, patch.settings)) : patch[k];
+        });
         rec.updated = nowIso();
         return dPut(rec).then(function () { return summary(rec); });
       });
     },
-    log: function (id, minutes, done, newSession, settings) {
-      if (!WT.isDevice(id)) return UI.apiQuiet('log_session', id, minutes, done || null, !!newSession, settings || null).then(function (r) { return r.project; });
+    /* changes = {add: [cells], del: [cells]} since the last save, so two painters (or two open pages) never overwrite each other's ticks */
+    log: function (id, minutes, changes, newSession, settings) {
+      if (!WT.isDevice(id)) return UI.apiQuiet('log_session', id, minutes, null, !!newSession, settings || null, changes || {}).then(function (r) { return r.project; });
       return dGet(id).then(function (rec) {
         if (!rec) return null;
         rec.minutes = Math.round(((rec.minutes || 0) + (minutes || 0)) * 100) / 100;
         if (newSession) rec.sessions = (rec.sessions || 0) + 1;
-        if (done) rec.done = done;
+        applyTicks(rec, changes);
         if (settings) rec.settings = WT.settings(Object.assign({}, rec.settings, settings));
         rec.last_traced = rec.updated = nowIso();
         return dPut(rec).then(function () { return summary(rec); });
       });
     },
+    painted: function (id, key, on) {   // a colour or ladder zone of a project on this device
+      return dGet(id).then(function (rec) {
+        if (!rec) throw new Error('That project isn\'t on this device any more.');
+        var all = Object.assign({}, rec.painted); if (on) all[key] = all[key] || Math.round(Date.now() / 1000); else delete all[key];
+        rec.painted = all; rec.updated = nowIso();
+        return dPut(rec).then(function () { return all; });
+      });
+    },
     duplicate: function (id) {
       if (!WT.isDevice(id)) return UI.api('duplicate_project', id).then(function (r) { return r.project; });
       return dGet(id).then(function (rec) {
-        var c = newRec(Object.assign({}, rec, { title: rec.title + ' (copy)', done: [], minutes: 0, sessions: 0, status: 'tracing' }));
+        var c = newRec(Object.assign({}, rec, { title: rec.title + ' (copy)', done: [], traced: {}, painted: {}, hold: {}, minutes: 0, sessions: 0, status: 'tracing' }));
         return dPut(c).then(function () { return summary(c); });
       });
     },
@@ -559,7 +578,7 @@
     moveToAccount: function (id) {
       return dGet(id).then(function (rec) {
         if (!rec) return null;
-        var data = { title: rec.title, settings: rec.settings, done: rec.done, minutes: rec.minutes, sessions: rec.sessions, status: rec.status, notes: rec.notes };
+        var data = { title: rec.title, settings: rec.settings, done: rec.done, minutes: rec.minutes, sessions: rec.sessions, status: rec.status, notes: rec.notes, hold: rec.hold, traced: rec.traced, painted: rec.painted };
         if (rec.stencil_id && /^data:image\/svg/.test(rec.image || '')) data.stencil_id = rec.stencil_id;
         else { data.image = rec.image; data.thumb = rec.thumb; data.w = rec.w; data.h = rec.h; data.source = rec.source; }
         return UI.api('create_project', data).then(function (r) { return dDel(id).then(function () { return r.project; }); });

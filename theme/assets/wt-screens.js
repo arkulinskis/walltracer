@@ -289,7 +289,7 @@
   UI.page('trace', { title: 'Trace', chrome: false }, function (view, ctx) {
     var id = ctx.args[0];
     var T, P, S, img, renderer, scene, camera, V3, Q;
-    var alive = true, listeners = [], last = 0;
+    var alive = true, listeners = [], last = 0, stopRest = null;
     function on(t, ev, fn, o) { t.addEventListener(ev, fn, o); listeners.push([t, ev, fn, o]); }
 
     var st = {
@@ -307,7 +307,7 @@
     };
     var art, artMesh, ovMesh, room = null, reticle, tipDot, touchDots = [], handleMeshes = {}, handleHover = null;
     var C = { art: null, comp: null, ov: null, margin: 0 }, TX = { art: null, ov: null };
-    var looks = {};
+    var looks = {}, X = null;   // X = the Wall tools add-on (wt-hold.js); every use of X below is one of its hooks
     var xr = { session: null, inputs: {}, hitSources: new Map(), pendingHit: new Set(), viewerHit: null, anchor: null, wantAnchor: false,
       buttons: {}, grab: null, selStart: new Map(), hasHitTest: false, panelMesh: null, panelCanvas: null, panelButtons: [], toastMesh: null,
       toastCanvas: null, rays: {}, head: null, headQ: null, needPanel: false, restoring: false, stickLatch: {},
@@ -338,6 +338,7 @@
     }
     function refreshArt() {
       var src = lookCanvas();
+      if (X) src = X.art(src);
       if (src.width !== C.art.width || src.height !== C.art.height) { C.art = src; TX.art.dispose(); }
       C.art = src;
       if (st.spot && S.grid) {
@@ -357,6 +358,7 @@
       var vis = artVisible();
       WT.drawOverlay(g, m, m, C.art.width, C.art.height, pseudo(), {
         grid: S.grid && vis, labels: S.labels, marks: S.marks && (vis || S.marks_hidden), done: P.done || [], spot: vis && S.grid ? st.spot : null, onlyMarks: !vis });
+      if (X && vis) X.overlay(g, m, C.art.width, C.art.height);
       TX.ov.needsUpdate = true;
     }
     function applyVis() {
@@ -370,6 +372,7 @@
       artMesh.scale.set(wm, hm, 1);
       var k = (C.art.width + 2 * C.margin) / C.art.width;
       ovMesh.scale.set(wm * k, hm * (C.art.height + 2 * C.margin) / C.art.height, 1);
+      if (X && X.bent()) applyFit();
       placeHandles();
     }
 
@@ -382,6 +385,7 @@
       return (1 - u) * (1 - v) * o[3] + u * (1 - v) * o[2] + (1 - u) * v * o[0] + u * v * o[1];
     }
     function bend(mesh, kx, ky) {
+      if (X && X.shape(mesh, kx, ky)) return;
       var p = mesh.geometry.attributes.position;
       for (var i = 0; i < p.count; i++) p.setZ(i, zAt(p.getX(i) * kx, p.getY(i) * ky));
       p.needsUpdate = true; mesh.geometry.computeBoundingSphere(); mesh.geometry.computeBoundingBox();
@@ -400,6 +404,7 @@
         m.visible = show;
         if (!show) return;
         m.position.set(h.x * wm, h.y * hm, zAt(h.x, h.y) + 0.003);
+        if (X) X.handle(m, h);
         m.scale.setScalar(sel ? 1.7 : hov ? 1.3 : 1);
         m.material.color.setHex(sel ? 0xff5d3a : hov ? 0xffffff : 0x00e5ff);
       });
@@ -444,7 +449,7 @@
     }
     /* a controller tip resting on the real wall at a corner / edge + trigger: that point jumps to the tip */
     function snapToTip(inp) {
-      if (!inp || inp.isHand || !st.surface) return false;
+      if (!inp || inp.isHand || !st.surface || (X && X.bent())) return false;
       art.updateMatrixWorld(true);
       var p = art.worldToLocal(inp.origin.clone());
       if (Math.abs(p.z) > 0.12) return false;
@@ -697,7 +702,7 @@
       if (window.ArkMusic) a.push({ id: 'music', label: musicOn() ? 'Music on' : 'Music', icon: 'music', on: musicOn() });
       if (inXR) a.push({ id: 'tips', label: 'Button labels', icon: 'info', on: tipsOn() }, { id: 'close', label: 'Close menu', icon: 'x' });
       a.push({ id: 'exit', label: inXR ? 'Leave VR' : 'Finish', icon: 'flag', danger: inXR });
-      return a;
+      return X ? X.menu(a, inXR) : a;
     }
     /* Focus music while you trace: lo-fi tracks streamed by ArkMusic (web/pages/_arkmusic.html). Off until you
        press Music (remembered in this browser); it keeps playing inside the headset. */
@@ -740,7 +745,7 @@
       exit: function () { finish(); }
     };
     WT.LOOKS.forEach(function (l) { RUN['look-' + l.key] = function () { setLook(l.key); }; });
-    function act(idv) { if (RUN[idv]) { RUN[idv](); st.dirty = true; changed(); } }
+    function act(idv) { if (X && X.run(idv)) return; if (RUN[idv]) { RUN[idv](); st.dirty = true; changed(); } }
     /* the three steps: 1 place + size (phase adjust), 2 fit the corners (fit), 3 look + trace (locked) */
     function stepOf(ph) { return ph === 'fit' ? 2 : ph === 'locked' ? 3 : 1; }
     function goStep(n) {
@@ -765,6 +770,7 @@
       if (st.mode === 'xr') { savePhase(); xr.tipsUntil = performance.now() + 6000; setTimeout(function () { if (st.phase === 'locked') closePanel(); }, 900); }
       say(st.mode === 'xr' ? 'Step 3: right stick up / down for opacity, left / right for the look. Then put the controllers down and trace.' : 'Step 3: pick a look and the opacity, then draw on the wall with the pencil. H hides the picture.');
       haptic(null, 0.8, 90);
+      if (X) X.locked();
     }
     function unlock() { goStep(2); }
     function resizeBy(k) { S.width_cm = Math.max(5, Math.min(1000, S.width_cm * k)); applySize(); say(WT.fmtSize(pseudo())); }
@@ -820,10 +826,16 @@
     function toggleCell(c, r) {
       var k = c + ',' + r, done = (P.done || []).slice(), i = done.indexOf(k);
       if (i >= 0) done.splice(i, 1); else { done.push(k); st.sessionCells++; }
-      P.done = done; st.dirty = true; applyVis();
+      P.done = done; st.dirty = true; ticked(k, i < 0); applyVis();
       var g = WT.grid(pseudo());
       say(WT.cellName(c, r) + (i >= 0 ? ' not done' : ' done') + ' · ' + done.length + ' of ' + g.cells);
       if (done.length === g.cells && i < 0) say('Every square traced! Hide the picture and admire it.');
+    }
+    /* only the changes travel to the server, so a second painter's ticks are never overwritten */
+    var ticks = { add: [], del: [] };
+    function ticked(k, on) {
+      ['add', 'del'].forEach(function (n) { ticks[n] = ticks[n].filter(function (c) { return c !== k; }); });
+      ticks[on ? 'add' : 'del'].push(k);
     }
     function markSpotDone() {
       if (!st.spot) return;
@@ -886,7 +898,7 @@
       var hitArt = art.visible ? pickFlat(e.clientX, e.clientY, [artMesh]) : null;
       if (st.phase === 'adjust' && hitArt) {
         flat.drag = { kind: 'art', plane: new T.Plane().setFromNormalAndCoplanarPoint(st.surface.normal, art.position), off: art.position.clone().sub(hitArt.point) };
-      } else if (st.phase === 'locked' && st.pencil) {
+      } else if (st.phase === 'locked' && st.pencil && !(X && X.busy())) {
         var h = pickFlat(e.clientX, e.clientY, surfaces().filter(function (o) { return o.userData.draw; }));
         flat.drag = h ? { kind: 'pencil', mesh: h.object, last: h.uv.clone() } : { kind: 'look', x: e.clientX, y: e.clientY, yaw: flat.yaw, pitch: flat.pitch };
         if (h) pencilDot(h.object, h.uv);
@@ -918,6 +930,7 @@
       var d = flat.drag, click = flat.ptr && flat.ptr.moved < 6;
       flat.drag = null; flat.ptr = null;
       if (!click) return;
+      if (X && X.busy()) { var hx = pickFlat(e.clientX, e.clientY, surfaces()); if (hx) X.click(hx.point, hitNormal(hx)); return; }
       if (st.phase === 'place') {
         var h = pickFlat(e.clientX, e.clientY, surfaces());
         if (h) placeAt(h.point, hitNormal(h), false); else say('Click on the wall or the table.');
@@ -1020,18 +1033,21 @@
         // every reply below checks it still belongs to this session: a late one from a session you already left
         // would hand three.js objects from the old session
         s.restorePersistentAnchor(handle).then(function (a) {
-          if (s !== xr.session) { try { a.delete(); } catch (e) {} return; }
+          if (s !== xr.session || (X && X.placed())) { try { a.delete(); } catch (e) {} return; }
           xr.anchor = a; xr.anchorFresh = true;
         }, function () {
-          if (s !== xr.session) return;
+          if (s !== xr.session || (X && X.placed())) return;
           xr.restoring = false; st.phase = 'place'; forgetHandle(); xr.needPanel = true;
+          if (X) X.lost();
         });
         setTimeout(function () {  // a different room, or the headset forgot it
           if (!xr.restoring || st.mode !== 'xr' || s !== xr.session) return;
           xr.restoring = false; dropAnchor(true); st.phase = 'place'; art.visible = false; applyVis(); openPanel();
           say('Could not find your last spot. Place the picture again and line it up with your crosses.');
+          if (X) X.lost();
         }, 6000);
       } else { st.phase = 'place'; art.visible = false; }
+      if (X) X.start(kind);
       applyVis();
       xr.needPanel = st.phase === 'place';
       var ref = renderer.xr.getReferenceSpace();
@@ -1039,11 +1055,13 @@
       // wall by itself; one without an anchor (the headset has no anchors) is stuck back with one trigger pull.
       if (ref && ref.addEventListener) ref.addEventListener('reset', function () {
         if (s !== xr.session || xr.anchor || xr.restoring || st.phase === 'place') return;
+        if (X) X.recentred();
         st.phase = 'adjust'; st.shown = true; applyVis(); changed();
         say('The view moved. Point where the middle of the picture goes and pull the trigger to stick it back.');
       });
     }
     function onXREnd() {
+      if (X) X.end();
       logProgress(true);
       xr.session = null; xr.viewerHit = null; xr.anchor = null; xr.anchorPending = false; xr.hitSources = new Map(); xr.inputs = {};
       xr.grab = null; xr.yDown = 0; st.peek = false;
@@ -1236,6 +1254,7 @@
         reticle.visible = true; reticle.scale.setScalar(0.6); reticle.position.copy(aim.hit.pos);
         reticle.quaternion.setFromUnitVectors(ZAX, aim.hit.normal); tipDot.visible = false;
       } else { reticle.visible = false; tipDot.visible = false; }
+      if (X) X.frame();
       if (st.panel) { placePanel(); hoverPanel(); }
       updateTips();
       followToast(dt);
@@ -1338,6 +1357,7 @@
       if (src.hand && h === S.pencil) return;                       // the pencil hand's pinches are ignored
       if (inp && st.panel && inp.panelHit) { pressPanel(inp.panelHit.uv); return; }
       if (src.hand && held > 650) { togglePanel(); return; }       // long pinch: menu
+      if (X && X.select(inp)) return;                               // marks are being touched
       if (st.phase === 'place') {
         if (st.method === 'aim') {
           var hit = (inp && inp.hit) || (src.hand ? xr.lastBest : null) || (xr.viewerHit ? xr.lastBest : null);
@@ -1399,7 +1419,8 @@
         : st.phase === 'adjust' ? 'Trigger: move it · right stick: size and turn · click it: step 2'
           : st.phase === 'fit' ? 'Left stick: pick a corner · right stick: push in / pull out'
             : 'Right stick: opacity ↕ look ↔ · A / X: hide · click a stick: back';
-      g.fillText(sub, 40, oy + 170);
+      if (X && X.sub()) sub = X.sub();
+      g.fillText(sub.length > 74 ? sub.slice(0, 73) + '…' : sub, 40, oy + 170);
       list.forEach(function (a, i) {
         var col = i % L.cols, row = Math.floor(i / L.cols), x = L.left + col * (L.bw + L.gap), y = oy + L.top + row * (L.bh + L.gap);
         var isHover = hover === a.id;
@@ -1474,7 +1495,8 @@
     }
     /* small labels floating over each controller: what every button does right now */
     function tipLines(h) {
-      var ph = st.phase, hit = xr.hasHitTest;
+      var ph = st.phase, hit = xr.hasHitTest, own = X && X.tips(h);
+      if (own) return own;
       if (h === 'right') {
         if (ph === 'place') return [hit ? 'Trigger: stick it where you point' : 'Trigger: mark a point on the wall', 'Grip: grab it from the air', 'Stick up / down: size', 'A: float in front'];
         if (ph === 'adjust') return [hit ? 'Trigger: move it where you point' : 'Trigger: menu buttons', 'Grip (hold): drag it', 'Stick: size ↕  turn ↔', 'Click stick: STEP 2', 'A: hide / show'];
@@ -1502,7 +1524,7 @@
       m.mesh.material.map.needsUpdate = true;
     }
     function updateTips() {
-      var show = tipsOn() && (st.phase !== 'locked' || performance.now() < xr.tipsUntil);
+      var show = tipsOn() && (st.phase !== 'locked' || performance.now() < xr.tipsUntil || (X && X.busy()));
       ['left', 'right'].forEach(function (h) {
         var inp = xr.inputs[h], m = xr.tips[h];
         var vis = show && inp && inp.grip && !inp.isHand && !(h === 'left' && st.panel && !xr.panelWorld);
@@ -1560,6 +1582,7 @@
     /* ================================================================== the loop */
     function frame(t, xf) {
       var dt = last ? Math.min(0.1, (t - last) / 1000) : 0.016; last = t;
+      if (X) X.tick(dt);
       if (st.mode === 'xr' && xf) xrFrame(xf, dt);
       else if (st.mode !== 'xr') {
         camera.position.set(0, 1.55, 1.1);
@@ -1584,13 +1607,24 @@
       renderer.render(scene, camera);
     }
     function logProgress(final) {
-      var mins = (st.activeMs - st.loggedMs) / 60000;
+      var mins = (st.activeMs - st.loggedMs) / 60000, sent = ticks;
       if (mins < 0.05 && !(final && st.dirty)) return;
-      st.loggedMs = st.activeMs; st.dirty = false;
+      st.loggedMs = st.activeMs; st.dirty = false; ticks = { add: [], del: [] };
       var s = { width_cm: Math.round(S.width_cm * 10) / 10, rot: Math.round(S.rot * 10) / 10, opacity: S.opacity, look: S.look, grid: S.grid, marks: S.marks, blink: S.blink };
       var ns = st.newSession && mins >= 0.05;
       if (ns) st.newSession = false;
-      return WT.store.log(P.id, Math.round(mins * 100) / 100, P.done || [], ns, s).catch(function (e) { console.warn('WallTracer: progress not logged', e); });
+      return WT.store.log(P.id, Math.round(mins * 100) / 100, sent, ns, P.crew ? null : s).then(function (np) {
+        if (!np || !alive) return;                       // what the other painter ticked meanwhile comes back with the answer
+        var now = (np.done || []).filter(function (c) { return ticks.del.indexOf(c) < 0; }); ticks.add.forEach(function (c) { if (now.indexOf(c) < 0) now.push(c); });
+        var moreDone = now.slice().sort().join(' ') !== (P.done || []).slice().sort().join(' ');
+        P.done = now; P.traced = np.traced; if (np.painted) P.painted = np.painted;
+        if (moreDone) applyVis();
+      }).catch(function (e) {                            // not saved: the time and the ticks go along with the next save
+        console.warn('WallTracer: progress not logged', e);
+        st.loggedMs -= mins * 60000; st.dirty = true; if (ns) st.newSession = true;
+        ['add', 'del'].forEach(function (n) { sent[n].forEach(function (c) { if (ticks.add.indexOf(c) < 0 && ticks.del.indexOf(c) < 0) ticks[n].push(c); }); });
+        if (final) say('Your last progress was not saved: ' + ((e && e.message) || 'no connection') + ' It is sent again with the next save.');
+      });
     }
 
     /* ================================================================== intro + summary screens */
@@ -1621,8 +1655,8 @@
         '<button class="ui-btn lg' + (sup.ar || sup.vr ? '' : ' primary') + '" data-flat>' + UI.icon('play') + '<span>Practise in the virtual room<small>Place, lock and trace with the mouse or your finger, right here.</small></span></button>' +
         '</div>' +
         (!sup.ar && !sup.vr ? '<p class="ui-note" style="margin-top:12px">To trace a real wall, open this page on a <b>Meta Quest</b> (3, 3S, Pro or 2) in the Meta Quest Browser and sign in. Android phones with AR work too, on a tripod.</p>' : '') +
-        keysHtml(sup.ar || sup.vr) +
-        '<div class="ui-row" style="margin-top:18px"><a class="ui-btn ghost sm" href="#edit/' + esc(P.id) + '" data-go="edit/' + esc(P.id) + '">' + UI.icon('sliders') + 'Adjust look and size</a>' +
+        (X ? X.intro() : '') + keysHtml(sup.ar || sup.vr) +
+        '<div class="ui-row" style="margin-top:18px"' + (P.crew ? ' hidden' : '') + '><a class="ui-btn ghost sm" href="#edit/' + esc(P.id) + '" data-go="edit/' + esc(P.id) + '">' + UI.icon('sliders') + 'Adjust look and size</a>' +
         '<a class="ui-btn ghost sm" href="#studio" data-go="studio">' + UI.icon('back') + 'Studio</a><a class="ui-btn ghost sm" href="#guide" data-go="guide">' + UI.icon('info') + 'Guide</a></div>' +
         '<div class="ui-row tr-ways"><span class="small muted">No headset?</span><a class="ui-btn ghost sm" href="#project/' + esc(P.id) + '" data-go="project/' + esc(P.id) + '">' + UI.icon('sun') + 'Projector or tablet</a>' +
         '<a class="ui-btn ghost sm" href="#print/' + esc(P.id) + '" data-go="print/' + esc(P.id) + '">' + UI.icon('print') + 'Print at real size</a></div>' +
@@ -1633,15 +1667,16 @@
       var mins = st.sessionMs / 60000, g = WT.grid(pseudo());
       ov.innerHTML = '<div class="tr-intro"><div class="ui-card tr-card"><div class="tr-sum"><h2 class="tr-done">Session done</h2>' +
         '<div class="big">' + (mins >= 1 ? esc(WT.fmtMinutes(mins)) : 'A quick one') + '</div><p class="muted">' +
-        (S.grid ? (P.done || []).length + ' of ' + g.cells + ' squares traced' : 'traced on ' + esc(P.title)) + ' · ' + esc(WT.fmtMinutes((P.minutes || 0) + st.activeMs / 60000)) + ' in total</p></div>' +
+        (S.grid ? (P.done || []).length + ' of ' + g.cells + ' squares traced' : 'traced on ' + esc(P.title)) + ' · ' + esc(WT.fmtMinutes((P.minutes || 0) + st.activeMs / 60000)) + ' in total</p></div>' + (X ? X.summary() : '') +
         '<div class="tr-go"><button class="ui-btn primary lg" data-again>' + UI.icon('refresh') + 'Keep tracing</button>' +
-        (P.status !== 'done' ? '<button class="ui-btn lg" data-finished>' + UI.icon('flag') + 'It\'s finished!</button>' : '') +
+        (P.status !== 'done' && !P.crew ? '<button class="ui-btn lg" data-finished>' + UI.icon('flag') + 'It\'s finished!</button>' : '') +
         '<a class="ui-btn lg" href="#studio" data-go="studio">' + UI.icon('back') + 'Back to the studio</a></div></div></div>';
     }
     function startFlat() {
       st.mode = 'flat'; st.newSession = true; st.sessionMs = 0; st.sessionCells = 0;
       syncMusic();
       if (!st.surface) { st.phase = 'place'; st.method = 'aim'; art.visible = false; }
+      if (X) X.start('flat');
       applyEnv(); applyVis(); drawHud(); resize(); cv.focus();
       say(st.phase === 'place' ? 'Click the wall (or the table) to put your picture there.' : hint());
     }
@@ -1670,6 +1705,7 @@
         });
       }
     });
+    on(ov, 'change', function (e) { if (e.target.matches('[data-rest]')) WT.rest.set(+e.target.value); });
     on(cv, 'pointerdown', onPointerDown); on(cv, 'pointermove', onPointerMove); on(cv, 'pointerup', onPointerUp);
     on(cv, 'wheel', onWheel, { passive: false }); on(window, 'keydown', onKey);
     on(cv, 'pointerleave', function () { flat.hover = null; });
@@ -1698,7 +1734,8 @@
         return !!st.drawn;
       },
       addTime: function (ms) { st.activeMs += ms; st.sessionMs += ms; },
-      log: function () { return logProgress(true); }
+      log: function () { return logProgress(true); },
+      wall: function () { return X ? X.state() : null; }, touch: function (p) { if (X) X.touch(p); }, art: function () { return art; }, xr: xr, menu: function () { return actions().map(function (a) { return a.id; }); }
     };
 
     var ready = Promise.all([WT.store.get(id), WT.three(), WT.xrSupport()]).then(function (r) {
@@ -1709,6 +1746,12 @@
       img = im;
       if (!alive) return;
       init3D();
+      if (WT.hold) {
+        X = WT.hold.attach({ T: T, st: st, xr: xr, P: P, S: S, img: img, scene: scene, camera: camera, art: art, say: say, haptic: haptic, changed: changed, applyVis: applyVis, applySize: applySize,
+          applyFit: applyFit, refreshArt: refreshArt, moved: moved, lock: lock, zAt: zAt, openPanel: openPanel, closePanel: closePanel, alive: function () { return alive; } });
+        refreshArt(); applyFit(); applyVis();
+      }
+      if (WT.rest) stopRest = WT.rest.watch(view);
       showIntro(st.sup);
     });
     return {
@@ -1721,6 +1764,8 @@
         listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
         if (renderer) { renderer.setAnimationLoop(null); renderer.dispose(); }
         clearTimeout(toastTimer);
+        if (stopRest) stopRest();
+        if (X) X.destroy();
         if (window.WT_TRACE) delete window.WT_TRACE;
       }
     };

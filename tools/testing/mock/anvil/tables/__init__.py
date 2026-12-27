@@ -39,6 +39,10 @@ class TableError(Exception):
     pass
 
 
+class TransactionConflict(TableError):
+    """Raised by Anvil when two transactions touched the same row; in_transaction then runs the function again."""
+
+
 class NoSuchColumnError(KeyError):
     pass
 
@@ -227,11 +231,29 @@ def Transaction(relaxed=False):
     return _Tx()
 
 
+_depth = [0]
+
+
 def in_transaction(f=None, relaxed=False):
     """@in_transaction and @in_transaction(relaxed=True)."""
     if f is None:
-        return lambda g: g
-    return f
+        return in_transaction
+    import functools
+
+    @functools.wraps(f)
+    def run(*a, **k):
+        if _depth[0]:   # the real server refuses this
+            raise TableError("Nested transaction: %s" % f.__name__)
+        for _ in range(5):
+            _depth[0] += 1
+            try:
+                return f(*a, **k)
+            except TransactionConflict:
+                continue
+            finally:
+                _depth[0] -= 1
+        raise TransactionConflict("still in conflict after 5 tries")
+    return run
 
 
 batch_update = _Tx()

@@ -17,7 +17,13 @@ LEVELS = ["Easy", "Medium", "Detailed"]
 
 def ensure_builtin():
     """Store (or refresh) the built-in stencils once per StencilArt.VERSION. Admin edits to title/category/published stay."""
-    if C.get_setting("stencils_version") == StencilArt.VERSION:
+    if C.get_setting("stencils_version") != StencilArt.VERSION:
+        _seed()
+
+
+@tables.in_transaction
+def _seed():
+    if C.get_setting("stencils_version") == StencilArt.VERSION:   # someone else's first visit just did it
         return
     for i, s in enumerate(StencilArt.STENCILS):
         art = s["draw"]()
@@ -152,5 +158,8 @@ def admin_delete_stencil(stencil_id):
     return C.ok()
 
 
-def bump_uses(stencil_row):
-    stencil_row["uses"] = (stencil_row["uses"] or 0) + 1
+@tables.in_transaction(relaxed=True)
+def bump_uses(stencil_id):
+    stencil_row = C.row_by_id(app_tables.stencils, stencil_id)
+    if stencil_row is not None:
+        stencil_row["uses"] = (stencil_row["uses"] or 0) + 1

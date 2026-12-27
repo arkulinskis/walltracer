@@ -17,7 +17,7 @@ from . import Lifetime, Projects
 FREE_LINKS = 2
 MAX_LINKS = 25
 TOKEN = re.compile(r"^[A-Za-z0-9_-]{20,40}$")
-KINDS = ("share", "showcase")
+KINDS = ("share", "showcase", "preview")
 REASONS = ("rights", "person", "harmful", "other")
 
 
@@ -75,6 +75,13 @@ def share_stop(link_id):
     return C.ok()
 
 
+@tables.in_transaction(relaxed=True)
+def count_view(table, row_id):
+    x = C.row_by_id(table, row_id)
+    if x is not None:
+        x["views"] = (x["views"] or 0) + 1
+
+
 def _by_token(token):
     if not isinstance(token, str) or not TOKEN.match(token):
         return None
@@ -93,7 +100,7 @@ def share_open(token):
     p, me = x["project"], C.me()
     mine = me is not None and x["user"] == me
     if not mine:
-        x["views"] = (x["views"] or 0) + 1
+        count_view(app_tables.share_links, x.get_id())
     return C.ok(mine=mine, project={"id": "", "title": p["title"], "w": p["width_px"] or 1000, "h": p["height_px"] or 1000,
                                     "source": (p["source"] or "upload").split(":")[0], "settings": Projects.clean_settings(None, p["settings"]),
                                     "image": C.data_url(p["image"])})
@@ -110,6 +117,9 @@ def report_content(kind, target, reason, details=""):
     if kind == "share":
         x = _by_token(target)
         title = x["project"]["title"] if x is not None else None
+    elif kind == "preview":
+        x = app_tables.previews.get(token=target) if isinstance(target, str) and TOKEN.match(target) else None
+        title = x["title"] if x is not None else None
     else:
         x = C.row_by_id(app_tables.showcase, target)
         title = x["title"] if x is not None else None
@@ -137,6 +147,10 @@ def admin_reports():
             x = _by_token(r["target"])
             if x is not None:
                 thumb, gone, hidden = x["project"]["thumb"], False, bool(x["blocked"])
+        elif r["kind"] == "preview":
+            x = app_tables.previews.get(token=r["target"])
+            if x is not None:
+                thumb, gone, hidden = x["thumb"], False, bool(x["blocked"])
         else:
             x = C.row_by_id(app_tables.showcase, r["target"])
             if x is not None:
@@ -156,6 +170,10 @@ def admin_close_report(report_id, take_down):
     if take_down:
         if r["kind"] == "share":
             x = _by_token(r["target"])
+            if x is not None:
+                x["blocked"] = True
+        elif r["kind"] == "preview":
+            x = app_tables.previews.get(token=r["target"])
             if x is not None:
                 x["blocked"] = True
         else:

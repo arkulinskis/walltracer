@@ -77,6 +77,7 @@ def my_showcase():
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def like_showcase(post_id):
     me = C.require_user()
     r = C.row_by_id(app_tables.showcase, post_id)

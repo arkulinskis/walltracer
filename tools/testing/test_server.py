@@ -322,6 +322,134 @@ assert ok(call("share_create", ids[0]))["link"]["blocked"], "an owner can't unbl
 ok(call("delete_project", ids[0]))
 assert not T.share_links.search(token=ln["token"]), "deleting the project deletes its link"
 
+# ---------------------------------------------------------------------------------- lost saves
+from anvil.tables import TransactionConflict  # noqa: E402
+real_get = T.projects.get_by_id
+hits = [0]
+def conflict_once(row_id, *a, **k):
+    hits[0] += 1
+    if hits[0] == 1:
+        raise TransactionConflict("someone else saved")
+    return real_get(row_id, *a, **k)
+as_user(ana)
+lost = ok(call("create_project", {"title": "Two tabs", "image": PNG, "w": 1000, "h": 500}))["project"]["id"]
+T.projects.get_by_id = conflict_once
+ok(call("log_session", lost, 3, None, True, None, {"add": ["0,0"]}))
+assert hits[0] == 2 and T.projects.rows[-1]["minutes"] == 3, "a conflict runs the save again instead of losing it"
+T.projects.get_by_id = real_get
+ok(call("log_session", lost, 1, None, False, None, {"add": ["1,0"], "del": []}))
+row = T.projects.get_by_id(lost)
+assert row["done"] == ["0,0", "1,0"] and row["traced"]["0,0"][1] == 0, "ticks are merged, with their time"
+ok(call("update_project", lost, {"done_changes": {"add": ["2,0"], "del": ["0,0"]}}))
+assert row["done"] == ["1,0", "2,0"] and set(row["traced"]) == {"1,0", "2,0"}
+ok(call("log_session", lost, 0, ["5,0", "1,0"]))
+assert row["done"] == ["5,0", "1,0"], "a page opened before this version still sends the whole list"
+ok(call("log_session", lost, 0, None, False, {"opacity": 0.4}))
+ok(call("update_project", lost, {"settings": {"grid": True}}))
+assert row["settings"]["opacity"] == 0.4 and row["settings"]["grid"] is True, "settings are merged key by key"
+st = ok(call("update_project", lost, {"settings": {"bend": {"kind": "corner", "at": 30, "angle": 999, "x": 1}, "ladder": {"reach": 190, "span": "120"}}}))["project"]["settings"]
+assert st["bend"] == {"kind": "corner", "at": 30, "angle": 150} and st["ladder"] == {"reach": 190, "span": 120}, st
+assert ok(call("update_project", lost, {"settings": {"bend": {"kind": "dome"}}}))["project"]["settings"]["bend"] == {}
+
+# ---------------------------------------------------------------------------------- marks, finished parts, a second painter
+MARKS = {"marks": [{"x": -0.6, "y": 0.4, "z": 0, "name": "A"}, {"x": 0.7, "y": 0.35, "z": "0", "name": "B" * 99}, {"x": 0.1, "y": -0.5, "z": 0.01}, {"x": "no"}, 7],
+         "by": "touch", "up": [0, 1, 0], "fit": [0, 0, 0.5, 0], "width_cm": 120, "evil": 1}
+h = ok(call("update_project", lost, {"hold": MARKS}))["project"]["hold"]
+assert len(h["marks"]) == 3 and len(h["marks"][1]["name"]) == 40 and h["fit"][2] == 0.15 and "evil" not in h, h
+assert ok(call("mark_wall", lost, "#c4552d", True))["painted"].keys() == {"#c4552d"}
+bad(call("mark_wall", lost, "<b>", True))
+ok(call("mark_wall", lost, "z:0,1", True)); ok(call("mark_wall", lost, "z:0,1", False))
+assert set(row["painted"]) == {"#c4552d"}
+as_user(None)
+for fn, args in [("mark_wall", (lost, "#c4552d", True)), ("wall_now", (lost,)), ("crew_state", (lost,)), ("crew_invite", (lost,)), ("crew_end", ("x",)), ("crew_join", ("x" * 24,)),
+                 ("preview_list", (lost,)), ("preview_create", (lost, {})), ("preview_close", ("x",)), ("preview_picture", ("x",)), ("log_session", (lost, 1))]:
+    assert denied(fn, *args), fn
+carl = person("carl.secret@example.com", None)
+as_user(bob)
+for fn, args in [("mark_wall", (lost, "#c4552d", False)), ("wall_now", (lost,)), ("crew_state", (lost,)), ("crew_invite", (lost,)), ("preview_list", (lost,)),
+                 ("preview_create", (lost, {"before": PNG, "after": PNG})), ("get_project", (lost,)), ("log_session", (lost, 1))]:
+    bad(call(fn, *args), fn)
+as_user(ana)
+seat = ok(call("crew_invite", lost, "Sam from the studio"))["seat"]
+assert ok(call("crew_state", lost))["seats"][0]["status"] == "invited"
+M["Lifetime"].unlocked = lambda u: False
+assert call("crew_invite", lost).get("full"), "one open seat at a time is free, kept on the server"
+M["Lifetime"].unlocked = real
+bad(call("crew_join", seat["token"]), "not your own wall")
+as_user(None)
+peek = ok(call("crew_peek", seat["token"]))
+assert peek["owner"] == "Ana" and peek["marks"] == 3 and "example.com" not in json.dumps(peek)
+bad(call("crew_peek", "y" * 24)); bad(call("crew_peek", None))
+as_user(carl)
+assert ok(call("crew_join", seat["token"]))["project"] == lost
+ok(call("crew_join", seat["token"]), "opening it again is fine")
+as_user(bob)
+bad(call("crew_join", seat["token"]), "one link, one painter")
+bad(call("crew_peek", seat["token"]))
+as_user(carl)
+got = ok(call("get_project", lost))["project"]
+assert got["crew"] and got["notes"] == "" and got["owner"] == "Ana" and got["hold"]["marks"] and "ana@" not in json.dumps(got)
+assert call("list_projects")["projects"] == [] and call("list_projects")["shared"][0]["id"] == lost
+r = ok(call("log_session", lost, 9, None, True, {"width_cm": 500}, {"add": ["7,0"], "del": []}))["project"]
+assert row["minutes"] == 4 and row["settings"]["width_cm"] != 500 and row["traced"]["7,0"][1] == 1 and r["minutes"] == 9, "own minutes, no settings"
+ok(call("mark_wall", lost, "z:1,1", True))
+for fn, args in [("update_project", (lost, {"title": "Mine"})), ("duplicate_project", (lost,)), ("share_create", (lost,)), ("crew_state", (lost,)), ("crew_invite", (lost,)), ("preview_create", (lost, {"before": PNG, "after": PNG}))]:
+    bad(call(fn, *args), "a second painter can't " + fn)
+ok(call("delete_project", lost)); assert T.projects.get_by_id(lost) is not None
+as_user(ana)
+seen = ok(call("crew_state", lost))["seats"][0]
+assert seen["name"] == "" and seen["squares"] == 1 and "carl" not in json.dumps(seen), "a name is never made from the email"
+as_user(bob)
+bad(call("crew_end", seat["id"]))
+as_user(ana)
+ok(call("crew_end", seat["id"]))
+as_user(carl)
+bad(call("get_project", lost), "ended at once"); bad(call("log_session", lost, 1)); bad(call("mark_wall", lost, "z:1,1", False))
+assert call("list_projects")["shared"] == []
+as_user(ana)
+old = ok(call("crew_invite", lost, "Later"))["seat"]
+T.crew.get_by_id(old["id"])["created"] = now - dt.timedelta(days=15)
+as_user(carl)
+bad(call("crew_join", old["token"]), "an unused link stops after two weeks")
+
+# ---------------------------------------------------------------------------------- client previews
+as_user(ana)
+bad(call("preview_create", lost, {"after": PNG})); bad(call("preview_create", lost, "x"))
+pv = ok(call("preview_create", lost, {"before": PNG, "after": PNG, "thumb": JPG_THUMB, "size": "120 x 60 cm", "note": "Matt paint"}))["preview"]
+pv2 = ok(call("preview_create", lost, {"before": PNG, "after": PNG}))["preview"]
+assert pv2["version"] == 2 and len(pv["print"]) == 12
+M["Lifetime"].unlocked = lambda u: False
+assert call("preview_create", lost, {"before": PNG, "after": PNG}).get("full")
+M["Lifetime"].unlocked = real
+bad(call("preview_answer", pv["token"], "approved", "Ana"), "not your own")
+as_user(None)
+o = ok(call("preview_open", pv["token"]))
+assert o["after"] == PNG and o["painter"] == "Ana" and "@" not in json.dumps(o).replace(PNG, "")
+bad(call("preview_open", "z" * 24)); bad(call("preview_answer", pv["token"], "maybe", "Kim")); bad(call("preview_answer", pv["token"], "approved", ""))
+bad(call("preview_answer", pv["token"], "change", "Kim", ""), "say what should change")
+ok(call("preview_answer", pv["token"], "change", "Kim Client", "A little bigger"))
+a = ok(call("preview_answer", pv["token"], "approved", "Kim Client"))
+assert a["decided"]
+bad(call("preview_answer", pv["token"], "change", "Someone", "No"), "an approval stays")
+ok(call("report_content", "preview", pv2["token"], "rights"))
+as_user(bob)
+bad(call("preview_close", pv["id"])); bad(call("preview_picture", pv["id"]))
+as_user(ana)
+lst = ok(call("preview_list", lost))["previews"]
+assert [x["status"] for x in lst] == ["waiting", "approved"] and lst[1]["client_name"] == "Kim Client" and lst[1]["views"] == 1
+assert ok(call("preview_picture", pv["id"]))["after"] == PNG
+ok(call("preview_close", pv["id"]))
+as_user(None)
+bad(call("preview_open", pv["token"]), "closed")
+as_user(admin)
+rep = [x for x in call("admin_reports")["reports"] if x["kind"] == "preview"][0]
+ok(call("admin_close_report", rep["id"], True))
+as_user(None)
+bad(call("preview_open", pv2["token"]), "blocked after a report")
+as_user(ana)
+ok(call("delete_project", lost))
+assert not T.crew.rows and not T.previews.rows, "deleting the wall deletes its painters and previews"
+
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
     as_user(ana)
@@ -332,7 +460,8 @@ if "legal_server" in M:
 
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"count_visit", "log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "list_stencils", "get_stencil", "list_showcase", "get_showcase_photo", "lifetime_status", "lifetime_confirm", "share_open", "report_content"}
+PUBLIC = {"count_visit", "log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "list_stencils", "get_stencil", "list_showcase", "get_showcase_photo", "lifetime_status", "lifetime_confirm", "share_open", "report_content",
+          "crew_peek", "preview_open", "preview_answer"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

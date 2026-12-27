@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 from anvil.tables import app_tables
+import anvil.tables as tables
 
 from . import common as C
 from . import StencilArt
@@ -71,6 +72,13 @@ def state():
 
 def ensure_loaded():
     """Call from the app's main public callables: loads the demo once, unless an admin removed it."""
+    if state() == "never":
+        _first_load()
+
+
+@tables.in_transaction
+def _first_load():
+    """Two first visitors at once: the second one waits, sees that it is loaded and leaves it alone."""
     if state() == "never":
         load()
 

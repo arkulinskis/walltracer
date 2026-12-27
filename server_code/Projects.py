@@ -1,5 +1,9 @@
 """Tracing projects: a picture + how to show it (look, colour, size, grid...) + tracing progress. Private to their owner.
 
+A second painter (Crew.py) may open one project the owner handed over: they see the picture, its size, the marks on the wall and
+what is done, never the notes, the minutes or anything else. Saves run in a transaction that reads the row again, and ticks are
+sent as changes (add / take away), so two painters saving at the same moment both keep their work.
+
 Signed-out visitors keep projects in their browser instead (web/pages/_wt.html, WT.store); the same shapes are used, so
 "Save to my account" just calls create_project with what the browser has.
 """
@@ -96,7 +100,36 @@ def clean_paint(v):
 
 
 SETTINGS["room"] = ({}, clean_room)
+
+
+def clean_bend(v):
+    """The wall's own shape (theme/assets/wt-wall.js, WT.bend): nothing saved = flat."""
+    if not isinstance(v, dict) or v.get("kind") not in ("corner", "column", "slope"):
+        return {}
+    out: dict = {"kind": v["kind"]}
+    for key, lo, hi in (("at", 0, 100), ("angle", -150, 150), ("round", 30, 2000)):
+        n = _number(v.get(key), lo, hi)
+        if n is not None:
+            out[key] = n
+    if isinstance(v.get("inward"), bool):
+        out["inward"] = v["inward"]
+    return out
+
+
+def clean_ladder(v):
+    """How the wall is split into zones you can reach (WT.ladder)."""
+    out: dict = {}
+    if isinstance(v, dict):
+        for key, lo, hi in (("reach", 80, 300), ("span", 30, 400), ("tall", 30, 300), ("floor", 0, 1500)):
+            n = _number(v.get(key), lo, hi)
+            if n is not None:
+                out[key] = n
+    return out
+
+
 SETTINGS["paint"] = ({}, clean_paint)
+SETTINGS["bend"] = ({}, clean_bend)
+SETTINGS["ladder"] = ({}, clean_ladder)
 
 
 def clean_settings(raw, base=None):
@@ -140,6 +173,88 @@ def clean_done(done):
     return cells
 
 
+MAX_MARKS = 6
+WALL_KEY = re.compile(r"^(#[0-9a-f]{6}|z:\d{1,2},\d{1,2}|f:\d{1,2})$")   # a finished colour, ladder zone or floor zone
+
+
+def clean_hold(v):
+    """The marks on the wall (WT.marks): where each one sits seen from the middle of the picture, in metres, + the direction of
+    "up" when they were touched. {} = no marks."""
+    if not isinstance(v, dict) or not isinstance(v.get("marks"), list):
+        return {}
+    marks: list = []
+    for m in v["marks"][:MAX_MARKS]:
+        if not isinstance(m, dict):
+            continue
+        xyz = [_number3(m.get(k)) for k in ("x", "y", "z")]
+        if None in xyz:
+            continue
+        marks.append({"x": xyz[0], "y": xyz[1], "z": xyz[2], "name": C.text(m.get("name"), 40)})
+    if not marks:
+        return {}
+    out: dict = {"marks": marks, "by": v["by"] if v.get("by") in ("touch", "tape") else "tape"}
+    up = v.get("up")
+    if isinstance(up, list) and len(up) == 3 and None not in [_number3(n) for n in up]:
+        out["up"] = [_number3(n) for n in up]
+    if isinstance(v.get("fit"), list) and len(v["fit"]) == 4 and None not in [_number3(n) for n in v["fit"]]:
+        out["fit"] = [max(-0.15, min(0.15, _number3(n) or 0)) for n in v["fit"]]   # step 2's corner depths belong to this wall
+    w = _number(v.get("width_cm"), 5, 1000)
+    if w is not None:
+        out["width_cm"] = w
+    out["rot"] = _number(v.get("rot"), -180, 180) or 0
+    return out
+
+
+def _number3(v):
+    """A place on the wall in metres (to a tenth of a millimetre), or None."""
+    try:
+        n = float(v)
+    except (TypeError, ValueError):
+        return None
+    return round(n, 4) if n == n and abs(n) <= 60 else None
+
+
+def clean_changes(v):
+    """{"add": [cells], "del": [cells]}: only what this device changed since its last save."""
+    v = v if isinstance(v, dict) else {}
+    return clean_done(v.get("add")), clean_done(v.get("del"))
+
+
+def _merge_done(r, add, gone, who):
+    """The cells and their times after these changes. who: 0 = the owner, else the painter's number in this project."""
+    done = [c for c in (r["done"] or []) if c not in gone]
+    done += [c for c in add if c not in done]
+    done = done[:400]
+    times: dict = {k: t for k, t in (r["traced"] or {}).items() if k in done}
+    stamp = int(C.now().timestamp())
+    for c in done:
+        if c in add and c not in times:
+            times[c] = [stamp, who]
+    return {"done": done, "traced": times}
+
+
+def clean_painted(v):
+    """{"#c4552d": seconds, "z:0,1": seconds}: finished colours and ladder zones with the moment they were ticked."""
+    if not isinstance(v, dict):
+        return {}
+    return {k: _count_s(t) for k, t in list(v.items())[:400] if isinstance(k, str) and WALL_KEY.match(k)}
+
+
+def clean_times(v, done):
+    """The ticking times of a project that was kept in the browser: {cell: [seconds, 0]}."""
+    if not isinstance(v, dict):
+        return {}
+    cells = clean_done(done)
+    return {k: [_count_s(t[0]), 0] for k, t in v.items() if k in cells and isinstance(t, list) and t}
+
+
+def _count_s(v):
+    try:
+        return max(0, min(int(C.now().timestamp()), int(v)))
+    except (TypeError, ValueError):
+        return 0
+
+
 def _count(v):
     try:
         return max(0, min(100000, int(v or 0)))
@@ -151,7 +266,36 @@ def _summary(r):
     return {"id": r.get_id(), "title": r["title"], "thumb": r["thumb"], "w": r["width_px"] or 1000, "h": r["height_px"] or 1000,
             "settings": clean_settings(None, r["settings"]), "done": r["done"] or [], "minutes": round(r["minutes"] or 0, 1),
             "sessions": r["sessions"] or 0, "status": r["status"] or "tracing", "notes": r["notes"] or "", "source": r["source"] or "",
-            "created": C.iso(r["created"]), "updated": C.iso(r["updated"]), "last_traced": C.iso(r["last_traced"])}
+            "created": C.iso(r["created"]), "updated": C.iso(r["updated"]), "last_traced": C.iso(r["last_traced"]),
+            "hold": r["hold"] or {}, "traced": r["traced"] or {}, "painted": r["painted"] or {}, "crew": False}
+
+
+def _crew_summary(r, seat):
+    """What a second painter sees: what they need to paint, nothing else."""
+    d = _summary(r)
+    d.update(minutes=round(seat["minutes"] or 0, 1), sessions=0, notes="", source=(r["source"] or "").split(":")[0], created=None, last_traced=None,
+             crew=True, owner=C.short_name(seat["owner"]), seat=seat.get_id())
+    return d
+
+
+def reach(project_id):
+    """(me, project, seat): seat is None for the owner, a crew row for a second painter who joined; project None = no access."""
+    me = C.require_user()
+    r = C.row_by_id(app_tables.projects, project_id)
+    if r is None:
+        return me, None, None
+    if r["user"] == me:
+        return me, r, None
+    for seat in app_tables.crew.search(project=r, member=me, status="joined"):
+        return me, r, seat
+    return me, None, None
+
+
+def seat_number(r, seat):
+    return 0 if seat is None else int(seat["number"] or 1)
+
+
+GONE = "That project isn't yours, or it was deleted or is no longer shared with you."
 
 
 def _mine(project_id):
@@ -166,7 +310,8 @@ def _mine(project_id):
 def list_projects():
     me = C.require_user()
     rows = list(app_tables.projects.search(tables.order_by("updated", ascending=False), user=me))
-    return {"projects": [_summary(r) for r in rows],
+    seats = [s for s in app_tables.crew.search(member=me, status="joined") if s["project"] is not None]
+    return {"projects": [_summary(r) for r in rows], "shared": [_crew_summary(s["project"], s) for s in seats],
             "stats": {"count": len(rows), "minutes": round(sum(r["minutes"] or 0 for r in rows)),
                       "done": len([r for r in rows if r["status"] == "done"])}}
 
@@ -174,10 +319,10 @@ def list_projects():
 @anvil.server.callable(require_user=True)
 def get_project(project_id):
     """One project with its full picture (a data URL)."""
-    me, r = _mine(project_id)
+    me, r, seat = reach(project_id)
     if r is None:
-        return C.fail("That project isn't yours, or it was deleted.")
-    d = _summary(r)
+        return C.fail(GONE)
+    d = _summary(r) if seat is None else _crew_summary(r, seat)
     d["image"] = C.data_url(r["image"])
     return C.ok(project=d)
 
@@ -201,7 +346,7 @@ def create_project(data):
         image, thumb, w, h, source = st["image"], st["thumb"], st["width_px"], st["height_px"], "stencil:" + (st["key"] or "")
         if not data.get("settings"):
             settings = clean_settings({"look": "lines", "width_cm": st["cm"] or 100})
-        Stencils.bump_uses(st)
+        Stencils.bump_uses(st.get_id())
     else:
         image = C.media_from_data_url(data.get("image"), name="project")
         if image is None:
@@ -219,16 +364,19 @@ def create_project(data):
                                     done=clean_done(data.get("done")), minutes=float(_count(data.get("minutes"))),
                                     sessions=_count(data.get("sessions")),
                                     status="done" if data.get("status") == "done" else "tracing", notes=C.text(data.get("notes"), 2000, multiline=True),
-                                    source=source, created=stamp, updated=stamp, last_traced=None, is_demo=False)
+                                    source=source, created=stamp, updated=stamp, last_traced=None, is_demo=False,
+                                    hold=clean_hold(data.get("hold")), painted=clean_painted(data.get("painted")), traced=clean_times(data.get("traced"), data.get("done")))
     return C.ok(project=_summary(r))
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def update_project(project_id, patch):
-    """patch may hold: title, settings (merged), notes, status, done."""
+    """patch may hold: title, settings (only the changed keys; merged), notes, status, hold (the marks), and either
+    done_changes {"add", "del"} or, from an older page still open somewhere, done (the whole list)."""
     me, r = _mine(project_id)
     if r is None:
-        return C.fail("That project isn't yours, or it was deleted.")
+        return C.fail(GONE)
     if not isinstance(patch, dict):
         return C.fail("Nothing to save.")
     changes = {}
@@ -245,32 +393,81 @@ def update_project(project_id, patch):
         if patch["status"] not in STATUSES:
             return C.fail("Unknown status.")
         changes["status"] = patch["status"]
-    if "done" in patch:
-        changes["done"] = clean_done(patch["done"])
+    if "hold" in patch:
+        changes["hold"] = clean_hold(patch["hold"])
+    if "done_changes" in patch:
+        add, gone = clean_changes(patch["done_changes"])
+        changes.update(_merge_done(r, add, gone, 0))
+    elif "done" in patch:
+        changes.update(_whole_list(r, patch["done"]))
     changes["updated"] = C.now()
     r.update(**changes)
     return C.ok(project=_summary(r))
 
 
+def _whole_list(r, done):
+    want = clean_done(done)
+    return dict(_merge_done(r, want, [c for c in (r["done"] or []) if c not in want], 0), done=want)
+
+
 @anvil.server.callable(require_user=True)
-def log_session(project_id, minutes, done=None, new_session=False, settings=None):
-    """Called from the tracing page every minute or so, and when the session ends."""
-    me, r = _mine(project_id)
+@tables.in_transaction
+def log_session(project_id, minutes, done=None, new_session=False, settings=None, changes=None):
+    """Called from the tracing page every minute or so, and when the session ends. changes = {"add": [cells], "del": [cells]};
+    done (the whole list) only comes from a page opened before this version. A second painter's minutes count on their own seat,
+    their ticks go to the project, and they can't change its settings."""
+    me, r, seat = reach(project_id)
     if r is None:
-        return C.fail("That project isn't yours, or it was deleted.")
+        return C.fail(GONE)
     try:
-        add = max(0.0, min(240.0, float(minutes or 0)))
+        add_min = max(0.0, min(240.0, float(minutes or 0)))
     except (TypeError, ValueError):
         return C.fail("Minutes must be a number.")
-    changes = {"minutes": round((r["minutes"] or 0) + add, 2), "last_traced": C.now(), "updated": C.now()}
-    if new_session:
-        changes["sessions"] = (r["sessions"] or 0) + 1
-    if done is not None:
-        changes["done"] = clean_done(done)
-    if isinstance(settings, dict):
-        changes["settings"] = clean_settings(settings, r["settings"])
-    r.update(**changes)
-    return C.ok(project=_summary(r))
+    out: dict = {"last_traced": C.now(), "updated": C.now()}
+    if changes is not None:
+        add, gone = clean_changes(changes)
+        out.update(_merge_done(r, add, gone, seat_number(r, seat)))
+    elif done is not None:
+        out.update(_whole_list(r, done) if seat is None else _merge_done(r, clean_done(done), [], seat_number(r, seat)))
+    if seat is None:
+        out["minutes"] = round((r["minutes"] or 0) + add_min, 2)
+        if new_session:
+            out["sessions"] = (r["sessions"] or 0) + 1
+        if isinstance(settings, dict):
+            out["settings"] = clean_settings(settings, r["settings"])
+    else:
+        seat.update(minutes=round((seat["minutes"] or 0) + add_min, 2), last_seen=C.now())
+    r.update(**out)
+    return C.ok(project=_summary(r) if seat is None else _crew_summary(r, seat))
+
+
+@anvil.server.callable(require_user=True)
+@tables.in_transaction
+def mark_wall(project_id, key, on):
+    """A colour ("#c4552d") or a ladder zone ("z:0,1") is finished, or not after all. The owner and a second painter may both do it."""
+    me, r, seat = reach(project_id)
+    if r is None:
+        return C.fail(GONE)
+    if not isinstance(key, str) or not WALL_KEY.match(key):
+        return C.fail("That part of the wall is unknown.")
+    painted: dict = dict(r["painted"] or {})
+    if on:
+        painted.setdefault(key, int(C.now().timestamp()))
+    else:
+        painted.pop(key, None)
+    if len(painted) > 400:
+        return C.fail("That's more finished parts than we can keep for one wall.")
+    r.update(painted=painted, updated=C.now())
+    return C.ok(painted=painted)
+
+
+@anvil.server.callable(require_user=True)
+def wall_now(project_id):
+    """What is finished right now, by everybody: the tracing page asks when two painters work on one wall."""
+    me, r, seat = reach(project_id)
+    if r is None:
+        return C.fail(GONE)
+    return C.ok(done=r["done"] or [], traced=r["traced"] or {}, painted=r["painted"] or {})
 
 
 @anvil.server.callable(require_user=True)
@@ -284,16 +481,18 @@ def duplicate_project(project_id):
     copy = app_tables.projects.add_row(user=me, title=(r["title"] + " (copy)")[:80], image=r["image"], thumb=r["thumb"],
                                        width_px=r["width_px"], height_px=r["height_px"], settings=clean_settings(None, r["settings"]),
                                        done=[], minutes=0, sessions=0, status="tracing", notes=r["notes"], source=r["source"],
-                                       created=stamp, updated=stamp, last_traced=None, is_demo=False)
+                                       created=stamp, updated=stamp, last_traced=None, is_demo=False, hold={}, traced={}, painted={})
     return C.ok(project=_summary(copy))
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def delete_project(project_id):
     me, r = _mine(project_id)
     if r is not None:
-        for link in app_tables.share_links.search(project=r):   # its shared links stop working with it
-            link.delete()
+        for table in (app_tables.share_links, app_tables.crew, app_tables.previews):   # its links, painters and client previews go with it
+            for row in table.search(project=r):
+                row.delete()
         r.delete()
     return C.ok()
 

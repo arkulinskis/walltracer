@@ -11,7 +11,7 @@ import re
 
 import anvil.server
 import anvil.users
-from anvil.tables import app_tables
+from anvil.tables import TransactionConflict, app_tables
 
 
 def now():
@@ -78,11 +78,14 @@ def name_of(user):
 
 
 def row_by_id(table, row_id):
-    """get_by_id that returns None for a missing or malformed id (ids come from the browser)."""
+    """get_by_id that returns None for a missing or malformed id (ids come from the browser). A TransactionConflict goes up:
+    @tables.in_transaction needs it to run the save again, and swallowing it loses one of two simultaneous saves."""
     if not isinstance(row_id, str) or not row_id:
         return None
     try:
         return table.get_by_id(row_id)
+    except TransactionConflict:
+        raise
     except Exception:
         return None
 
@@ -164,9 +167,9 @@ def clean_thumb(thumb, allow_svg=False):
     return None
 
 
-def short_name(user):
-    """'Maya C.': what other people see of someone (never their email)."""
-    n = name_of(user).split()
+def short_name(user, nobody="A painter"):
+    """'Maya C.': what other people see of someone. Only a name they typed themselves, never one made from their email."""
+    n = (user["display_name"] or "").split() if user is not None else []
     if not n:
-        return "Someone"
+        return nobody
     return n[0] if len(n) == 1 else "%s %s." % (n[0], n[-1][0].upper())

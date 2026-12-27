@@ -86,6 +86,8 @@ def main():
         print("     (anvil.yaml was updated with new asset hashes: commit it)")
     r = run(["node", str(ROOT / "tools" / "testing" / "test_plan.mjs")], timeout=60)
     step("paint and size sums (test_plan.mjs)", r.returncode == 0, (r.stdout + r.stderr)[-1500:])
+    r = run(["node", str(ROOT / "tools" / "testing" / "test_wall.mjs")], timeout=120)
+    step("wall marks, ladder zones, bent walls and costs (test_wall.mjs)", r.returncode == 0, (r.stdout + r.stderr)[-1500:])
     r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_server.py")], timeout=600)
     step("server tests: " + (r.stdout.strip().splitlines() or ["?"])[-1], r.returncode == 0 and "ALL OK" in r.stdout,
          (r.stdout + r.stderr)[-3000:])
