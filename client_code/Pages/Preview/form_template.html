@@ -1,0 +1,25 @@
+<anvil-form layout="WallTracer.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap wl-page">
+      <div class="ui-empty" anvil:name="problem"><i class="ic ic-info" aria-hidden="true"></i><h2>Nothing to see here</h2><p anvil:dom-node="problem_text"></p><a class="ui-btn" href="#landing">What is WallTracer?</a></div>
+      <div anvil:name="body">
+        <div class="ed-top"><div class="fl-head"><h1 anvil:dom-node="title"></h1><p class="muted" anvil:dom-node="lead"></p></div></div>
+        <p class="ui-note" anvil:name="mine_note">This is your own preview, as your client sees it.</p>
+        <div class="wl-two wl-client">
+          <div anvil:dom-node="compare"></div>
+          <div>
+            <blockquote anvil:name="note_box"><span anvil:dom-node="note"></span></blockquote>
+            <div class="wl-done" role="status" anvil:name="done_part"><h2 anvil:dom-node="done_title"></h2><p anvil:dom-node="done_text"></p><p anvil:dom-node="done_note"></p></div>
+            <div anvil:name="ask_part"><h2>What do you think?</h2>
+              <label class="ui-field"><span>Your name</span><input type="text" maxlength="60" autocomplete="name" anvil:dom-node="name"></label>
+              <label class="ui-field"><span>Your words <em>(needed when something should change)</em></span><textarea rows="3" maxlength="1000" anvil:dom-node="words"></textarea></label>
+              <div class="ui-row"><anvil-component type="Button" name="yes_button" prop:text="Approve this version" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component><anvil-component type="Button" name="change_button" prop:text="Ask for a change" prop:role='["btn", "ic-edit"]'></anvil-component></div>
+              <p class="small muted">Your name, your answer and the time are kept with this version, for the painter. </p></div>
+            <p class="small"><b>This is a preview, not a contract.</b> Price, dates and terms are between you and the painter. Colours on a screen differ from paint on a wall.</p>
+          </div>
+        </div>
+        <p class="see-foot small muted">Made with WallTracer. Is something wrong with this picture? <button type="button" class="wt-textlink" anvil:on-dom:click="self.report_click">Report it</button></p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -1,0 +1,51 @@
+<anvil-form layout="WallTracer.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap wl-page">
+      <div class="ed-top">
+        <a class="ui-btn ghost icon" anvil:name="back_link" href="#studio" aria-label="Back"><i class="ic ic-back" aria-hidden="true"></i></a>
+        <div class="fl-head"><h1>Marks on your wall</h1><p class="muted small"><span anvil:dom-node="title"></span></p></div>
+        <span class="ed-saved" role="status" anvil:dom-node="saved"></span>
+        <a class="ui-btn primary" anvil:name="trace_link" href="#studio"><i class="ic ic-headset" aria-hidden="true"></i>Trace on the wall</a>
+      </div>
+      <div class="ui-empty" anvil:name="problem"><i class="ic ic-info" aria-hidden="true"></i><h2>This wall can't be shown</h2><p anvil:dom-node="problem_text"></p><a class="ui-btn" href="#studio">Back to the studio</a></div>
+      <div anvil:name="body">
+        <p class="wl-lead">Put a few small tape crosses round the picture, or use things that never move, such as the corner of a socket. Touch them once in the headset before you stop. Tomorrow you touch the same ones, and the picture is back in its place, on any headset.</p>
+        <div class="wl-two">
+          <div><div anvil:dom-node="host"></div><p class="small muted">Drag a mark, or pick it and use the arrow keys. Lengths are what you measure with a tape.</p></div>
+          <section aria-label="The marks">
+            <p anvil:name="no_marks">No marks yet. Start with four, then move them to where they fit on your wall.</p>
+            <anvil-component type="RepeatingPanel" name="marks_panel" prop:item_template="WallTracer.Items.MarkRow" prop:role='["wl-rows"]'></anvil-component>
+            <div class="ui-row wl-acts" anvil:name="mark_buttons">
+              <anvil-component type="Button" name="suggest_button" prop:text="Suggest four marks" prop:role='["btn", "btn-primary", "ic-target"]'></anvil-component>
+              <anvil-component type="Button" name="add_button" prop:text="Add one" prop:role='["btn", "ic-plus"]'></anvil-component>
+              <anvil-component type="Button" name="free_button" prop:text="Change them here" prop:role='["btn", "btn-ghost", "ic-edit"]'></anvil-component>
+            </div>
+            <p class="ui-note" role="status" anvil:name="warn_box"><span anvil:dom-node="warn"></span></p>
+            <p class="small" anvil:dom-node="expect"></p>
+            <p class="small muted" anvil:dom-node="note"></p>
+          </section>
+        </div>
+        <section class="wl-sec" anvil:name="use_part"><h2>Tomorrow</h2>
+          <dl class="wl-how">
+            <div><dt>In the headset</dt><dd>Start tracing and choose <b>Touch my marks</b>. Rest the controller tip on each mark and pull the trigger. If a mark has moved, it says which one, and leaves it out.</dd></div>
+            <div><dt>With a projector or a tablet</dt><dd><a anvil:name="beam_link" href="#studio">Open the projector page</a>, then Wall tools, <b>Line up on my marks</b>, and drag each letter onto its mark.</dd></div>
+            <div anvil:name="photo_row"><dt>On a photo of the wall</dt><dd><a anvil:name="photo_link" href="#studio">See it on my wall</a> lines up on the same marks.</dd></div>
+            <div><dt>High up</dt><dd>Never wear the headset on a ladder. <a anvil:name="zones_link" href="#studio">Split the wall into zones</a> and do the high ones with a projector, printed sheets or a grid.</dd></div>
+          </dl>
+        </section>
+        <section class="wl-sec" anvil:name="owner_part"><h2>Hand the wall over</h2>
+          <p>A second painter opens this wall on their own headset, touches the same marks and goes on where you stopped. You can both paint at once: every tick is kept.</p>
+          <anvil-component type="RepeatingPanel" name="seats_panel" prop:item_template="WallTracer.Items.SeatRow" prop:role='["wl-rows"]'></anvil-component>
+          <div class="wl-invite"><label class="ui-field"><span>Who is it for? <em>(only you see this)</em></span><input type="text" maxlength="40" anvil:dom-node="who" placeholder="Night shift"></label>
+            <anvil-component type="Button" name="invite_button" prop:text="Make a link for one painter" prop:role='["btn", "ic-users"]'></anvil-component></div>
+          <p class="small muted"><span anvil:dom-node="seats_used"></span> They need a free account. They see the picture, its size and paints, the marks and what is done. They don't see your notes, your time or your other walls.</p>
+          <p class="small muted" anvil:name="nameless">They see you as "A painter". Add your name in <a href="#profile">your profile</a> if you like.</p>
+        </section>
+        <section class="wl-sec" anvil:name="guest_part"><h2>Hand the wall over</h2><p anvil:dom-node="guest_text"></p><a class="ui-btn" anvil:name="signup_link" href="#auth/signup">Sign up free</a></section>
+        <section class="wl-sec" anvil:name="crew_part"><h2>You are the second painter</h2>
+          <p>Touch the same marks and go on where the other painter stopped. Your ticks go into the same wall at once.</p>
+          <anvil-component type="Button" name="leave_button" prop:text="Leave this wall" prop:role='["btn", "btn-ghost"]'></anvil-component></section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

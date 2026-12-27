@@ -1,0 +1,15 @@
+<anvil-form layout="WallTracer.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap wl-page wl-narrow">
+      <div class="ui-empty" anvil:name="problem"><i class="ic ic-info" aria-hidden="true"></i><h2>This link doesn't work</h2><p anvil:dom-node="problem_text"></p><a class="ui-btn" href="#studio">Back to the studio</a></div>
+      <div class="wl-join" anvil:name="body">
+        <img anvil:name="thumb" alt="">
+        <div><h1 anvil:dom-node="title"></h1><p anvil:dom-node="lead"></p><p anvil:dom-node="marks"></p>
+          <p class="ui-note" anvil:name="own_note">This is your own link. Send it to the painter who takes over.</p>
+          <anvil-component type="Button" name="join_button" prop:text="Paint this wall together" prop:role='["btn", "btn-primary", "ic-users"]'></anvil-component>
+          <div anvil:name="sign_part"><p>You need a free account, so your ticks are kept.</p><div class="ui-row"><anvil-component type="Button" name="signup_button" prop:text="Sign up free" prop:role='["btn", "btn-primary"]'></anvil-component><anvil-component type="Button" name="signin_button" prop:text="Sign in" prop:role='["btn"]'></anvil-component></div></div>
+          <p class="small muted">The other painter sees the name in your profile, the squares you tick and your minutes on this wall. They don't see your email or your own walls. Either of you can end it.</p></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

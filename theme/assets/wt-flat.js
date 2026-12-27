@@ -91,11 +91,13 @@
   }
 
   /* The picture as drawn for a flat screen or paper: the look (lines in `color`) + grid/crosses, on a transparent or
-     filled canvas. pad = room round the picture for the corner crosses (fraction of the short side). */
+     filled canvas. pad = room round the picture for the corner crosses (fraction of the short side). only = one paint colour
+     (WT.only), zones = ladder zones over it; the fold lines of a corner or slope come with the overlay. */
   function artCanvas(P, img, S, maxSide, opts) {
     opts = opts || {};
     var s = Object.assign({}, S, opts.settings || {});
     var art = opts.original ? WT.process(img, Object.assign({}, s, { look: 'photo', contrast: 0, brightness: 0, invert: false }), maxSide) : WT.process(img, s, maxSide);
+    if (opts.only) art = WT.only.canvas(art, img, Object.assign({}, P, { settings: s }), opts.only, { line: s.color });
     var pad = opts.pad || 0, px = Math.round(Math.min(art.width, art.height) * pad);
     var c = WT.canvas(art.width + px * 2, art.height + px * 2), g = c.getContext('2d');
     if (opts.bg) { g.fillStyle = opts.bg; g.fillRect(0, 0, c.width, c.height); }
@@ -103,6 +105,8 @@
     g.drawImage(art, px, px);
     g.globalAlpha = 1;
     if (!opts.noOverlay) WT.drawOverlay(g, px, px, art.width, art.height, { w: P.w, h: P.h, settings: s }, { grid: s.grid, labels: s.labels, marks: s.marks, done: [] });
+    if (!opts.noOverlay) WT.bend.draw(g, px, px, art.width, art.height, { w: P.w, h: P.h, settings: s }, opts.fold);
+    if (opts.zones) WT.zones.draw(g, px, px, art.width, art.height, Object.assign({}, P, { settings: s }), { done: P.painted || {}, at: opts.zones });
     return { canvas: c, ox: px, oy: px, aw: art.width, ah: art.height };
   }
 
@@ -160,6 +164,29 @@
     return { place: place, els: hs };
   }
 
+  /* Line the picture up on the marks that are on the wall (#hold): one lettered dot per mark, dragged onto the real one.
+     quad() -> the corners in px now, set(q, done) when they change, say(text). Returns stop(). */
+  function aligner(stage, P, S, quad, set, say) {
+    var z = WT.sizeCm({ w: P.w, h: P.h, settings: S }), uv = P.hold.marks.map(function (m) { return WT.marks.uv(m, z.w / 100, z.h / 100); }), H = PIN.homography(quad());
+    var r = stage.getBoundingClientRect(), dots = uv.map(function (p) { var q = PIN.map(H, p[0], p[1]); return [Math.max(24, Math.min(r.width - 24, q[0])), Math.max(24, Math.min(r.height - 24, q[1]))]; }), drag = -1;
+    var els = dots.map(function (d, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'wl-mark wl-dot'; b.innerHTML = '<i aria-hidden="true"></i><span>' + WT.marks.NAMES[i] + '</span>';
+      b.setAttribute('aria-label', 'Mark ' + WT.marks.NAMES[i] + ': drag it onto the real mark, or use the arrow keys'); stage.appendChild(b); return b;
+    });
+    function place() { els.forEach(function (b, i) { b.style.left = dots[i][0] + 'px'; b.style.top = dots[i][1] + 'px'; }); }
+    function fit(done) { var f = WT.marks.flat(uv, dots); if (f.ok) set(f.corners, done); say(f.text, !f.ok); }
+    function at(e) { var b = stage.getBoundingClientRect(); return [Math.max(0, Math.min(b.width, e.clientX - b.left)), Math.max(0, Math.min(b.height, e.clientY - b.top))]; }
+    els.forEach(function (b, i) {
+      b.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); e.stopPropagation(); drag = i; b.focus({ preventScroll: true }); try { b.setPointerCapture(e.pointerId); } catch (x) { /* old browsers */ } });
+      b.addEventListener('pointermove', function (e) { if (drag !== i) return; dots[i] = at(e); place(); fit(false); });
+      b.addEventListener('pointerup', function () { if (drag === i) { drag = -1; fit(true); } }); b.addEventListener('pointercancel', function () { drag = -1; });
+      b.addEventListener('keydown', function (e) { var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); var st = e.shiftKey ? 10 : 1; dots[i] = [dots[i][0] + d[0] * st, dots[i][1] + d[1] * st]; place(); fit(true); });
+    });
+    place(); stage.classList.add('aligning'); say('Drag each letter onto the same letter on the wall.');
+    return function () { els.forEach(function (b) { b.remove(); }); stage.classList.remove('aligning'); };
+  }
+  function hasMarks(P) { return !!(P.hold && P.hold.marks && P.hold.marks.length >= 3); }
+
   function loadProject(id) {
     return WT.store.get(id).then(function (p) {
       return WT.loadImage(p.image).then(function (img) { return { P: p, S: WT.settings(p.settings), img: img }; });
@@ -178,7 +205,7 @@
 
   /* ================================================================== project: projector & lightbox */
   UI.page('project', { title: 'Projector', chrome: false }, function (view, ctx) {
-    var id = ctx.args[0], P = null, S = null, img = null, alive = true, wake = null, art = null, ui = null, hideT = null;
+    var id = ctx.args[0], P = null, S = null, img = null, alive = true, wake = null, art = null, ui = null, hideT = null, stopRest = null, stopDots = null, rows = null, only = '', zones = false;
     if (!id) { UI.go('studio'); return Promise.resolve(); }
     var st = Object.assign({ q: null, mode: 'projector', hidden: false, locked: false }, UI.store.get('pin.' + id, null) || {});
     view.innerHTML = '<div class="pj"><div class="pj-load">' + UI.icon('sparkle') + 'Getting the picture ready…</div></div>';
@@ -190,7 +217,7 @@
     function setPx(q, done) { var z = size(); st.q = q.map(function (p) { return [p[0] / z[0], p[1] / z[1]]; }); apply(); if (done) save(); }
     function draw() {
       var lb = st.mode === 'lightbox';
-      art = artCanvas(P, img, S, 2048, { pad: 0.05, settings: lb ? { color: '#111111', halo: false } : {} });
+      art = artCanvas(P, img, S, 2048, { pad: 0.05, only: only, zones: zones && (zoneNow() || 'none'), settings: lb ? { color: '#111111', halo: false } : {} });
       var el = view.querySelector('[data-art]');
       el.replaceWith(art.canvas);
       art.canvas.className = 'pin-art'; art.canvas.setAttribute('data-art', '');
@@ -213,6 +240,36 @@
       });
       var hb = view.querySelector('[data-act="hide"] b'); if (hb) hb.textContent = st.hidden ? 'Show' : 'Hide';
     }
+    /* ---- wall tools: one colour at a time, ladder zones, the marks on the wall, breaks (wt-tools.js, wt-wall.js) */
+    function proj() { P.settings = S; return P; }
+    function zoneNow() { var n = WT.ladder.next(WT.zones.plan(proj()), P.painted || {}); return n ? n.key : ''; }
+    function colourRow() { return (rows || []).filter(function (r) { return r.hex === only; })[0]; }
+    function toolsHtml() {
+      if (!rows) rows = WT.only.rows(img, proj());
+      var done = P.painted || {}, r = colourRow(), zn = zones && zoneNow(), zp = zones && WT.zones.plan(proj()).zones.filter(function (q) { return q.key === zn; })[0];
+      return '<label class="ui-field"><span>One colour at a time</span><select data-t="colour"><option value="">All the lines</option>' + rows.map(function (q) { return '<option value="' + esc(q.hex) + '"' + (q.hex === only ? ' selected' : '') + '>' + (done[q.hex] ? '✓ ' : '') + esc(WT.only.name(q)) + '</option>'; }).join('') + '</select></label>' +
+        (r ? '<div class="ui-row"><i class="wl-chip" style="background:' + esc(r.hex) + '"></i><button type="button" class="ui-btn sm primary" data-t="cdone">' + (done[only] ? 'Not finished after all' : 'Finished, next colour') + '</button><button type="button" class="ui-btn sm" data-t="cnext">Skip</button></div>' : '') +
+        '<label class="ui-check"><input type="checkbox" data-t="zones"' + (zones ? ' checked' : '') + '> Ladder zones</label>' +
+        (zones ? '<div class="ui-row">' + (zp ? '<b>' + esc(WT.zones.name(zp)) + '</b><button type="button" class="ui-btn sm" data-t="zdone">Finished, next zone</button>' : '<b>Every zone is finished.</b>') + '</div>' : '') +
+        (hasMarks(P) ? '<button type="button" class="ui-btn sm" data-t="marks">' + UI.icon('target') + 'Line up on my marks</button>' : P.crew ? '' : '<p class="small">Going on tomorrow? <a href="#hold/' + encodeURIComponent(id) + '">Put marks on the wall</a> and line it up on them.</p>') +
+        '<label class="ui-field"><span>Remind me to take a break</span><select data-t="rest">' + WT.rest.EVERY.map(function (m) { return '<option value="' + m + '"' + (WT.rest.every() === m ? ' selected' : '') + '>' + (m ? 'After ' + m + ' minutes' : 'No') + '</option>'; }).join('') + '</select></label>';
+    }
+    function tools(open) { var b = view.querySelector('[data-tools]'); if (!b) return; if (open != null) b.hidden = !open; if (!b.hidden) b.innerHTML = toolsHtml(); view.querySelector('[data-act="tools"]').setAttribute('aria-expanded', String(!b.hidden)); }
+    function colour(hex) { only = hex || ''; WT.only.set(id, only); draw(); tools(); }
+    function ticked(key, on, then) { WT.finish(proj(), key, on).then(null, function () { tools(); }); then(); }
+    function dots(on) {
+      if (stopDots) { stopDots(); stopDots = null; }
+      var line = view.querySelector('[data-dots]'); line.hidden = !on; view.querySelector('.pj').classList.toggle('dots', !!on);
+      if (on) { tools(false); stopDots = aligner(stage(), P, S, quadPx, setPx, function (t, bad) { line.querySelector('span').textContent = t; line.classList.toggle('bad', !!bad); }); }
+    }
+    function onTool(e) {
+      var t = e.target.closest('[data-t]'); if (!t) return; var k = t.getAttribute('data-t');
+      if (e.type === 'change') { if (k === 'colour') colour(t.value); else if (k === 'zones') { zones = t.checked; draw(); tools(); } else if (k === 'rest') { WT.rest.set(+t.value); UI.toast(+t.value ? 'We remind you after ' + t.value + ' minutes with this page open.' : 'No reminders.'); } return; }
+      if (e.type !== 'click') return;
+      if (k === 'marks') dots(true); else if (k === 'cnext') colour(WT.only.step(rows, only, 1, P.painted));
+      else if (k === 'cdone') { var on = !(P.painted || {})[only], hex = only; ticked(hex, on, function () { if (on) colour(WT.only.step(rows, hex, 1, P.painted)); else tools(); }); }
+      else if (k === 'zdone') ticked(zoneNow(), true, function () { draw(); tools(); });
+    }
     function layout() {
       view.innerHTML = '<div class="pj">' +
         '<div class="pj-stage" data-stage><canvas class="pin-art" data-art></canvas></div>' +
@@ -224,19 +281,23 @@
         '<button data-act="lightbox" title="Dark lines on white: lay paper over a tablet and trace">' + UI.icon('sun') + '<b>Lightbox</b></button>' +
         '<button data-act="full" aria-keyshortcuts="F">' + UI.icon('external') + '<b>Full screen</b></button>' +
         '<button data-act="reset">' + UI.icon('refresh') + '<b>Reset</b></button>' +
+        '<button data-act="tools" aria-expanded="false">' + UI.icon('ruler') + '<b>Wall tools</b></button>' +
         '<button data-act="lock" class="primary" aria-keyshortcuts="L">' + UI.icon('lock') + '<b>Lock</b></button></div>' +
+        '<div class="wl-tools" data-tools hidden></div><div class="wl-dots" data-dots hidden role="status"><span></span><button type="button" class="ui-btn sm primary" data-act="dotsdone">Done</button></div>' +
         '<button class="pj-unlock" data-act="unlock" aria-label="Unlock the corners">' + UI.icon('lockopen') + '</button>' +
         '</div>';
       ui = handles(stage(), null, quadPx, setPx);
       // handles() looks for the picture element on each press, so keep it in sync after a redraw
       stage().addEventListener('pointerdown', function (e) { if (st.locked) e.stopImmediatePropagation(); }, true);
-      draw();
+      draw(); stopRest = WT.rest.watch(view.querySelector('.pj'));
     }
     function act(a) {
-      if (a === 'back') { UI.go('edit', id); return; }
+      if (a === 'back') { if (P.crew) UI.go('studio'); else UI.go('edit', id); return; }
+      if (a === 'tools') { tools(view.querySelector('[data-tools]').hidden); return; }
+      if (a === 'dotsdone') { dots(false); save(); return; }
       if (a === 'hide') st.hidden = !st.hidden;
       else if (a === 'lightbox') { st.mode = st.mode === 'lightbox' ? 'projector' : 'lightbox'; draw(); }
-      else if (a === 'lock') st.locked = true;
+      else if (a === 'lock') { st.locked = true; tools(false); if (stopDots) dots(false); }
       else if (a === 'unlock') st.locked = false;
       else if (a === 'reset') st.q = PIN.fit(art.aw / art.ah, size()[0], size()[1], 0.08);
       else if (a === 'full') {
@@ -267,23 +328,23 @@
       navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () { /* not allowed here: fine */ });
     }
 
-    view.addEventListener('click', onClick);
+    view.addEventListener('click', onClick); view.addEventListener('click', onTool); view.addEventListener('change', onTool);
     view.addEventListener('pointermove', poke);
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', keepAwake);
-    window.WT_FLAT = { screen: 'project', state: function () { return { q: st.q, mode: st.mode, hidden: st.hidden, locked: st.locked }; }, act: act };
+    window.WT_FLAT = { screen: 'project', state: function () { return { q: st.q, mode: st.mode, hidden: st.hidden, locked: st.locked, only: only, zones: zones, painted: P && P.painted }; }, act: act };
 
     var ready = loadProject(id).then(function (r) {
       if (!alive) return;
-      P = r.P; S = r.S; img = r.img;
+      P = r.P; S = r.S; img = r.img; only = WT.only.get(id); if (only && !WT.only.rows(img, proj()).some(function (q) { return q.hex === only; })) only = '';
       document.title = 'Projector · ' + P.title + ' · ' + UI.config.name;
       layout(); keepAwake();
     }).catch(function (e) { errorView(view, e); });
     return {
       ready: ready,
       destroy: function () {
-        alive = false; clearTimeout(hideT);
+        alive = false; clearTimeout(hideT); if (stopRest) stopRest();
         window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
         document.removeEventListener('visibilitychange', keepAwake);
         if (wake) { wake.release().catch(function () {}); wake = null; }
@@ -319,9 +380,9 @@
   }
 
   UI.page('mockup', { title: 'See it on my wall' }, function (view, ctx) {
-    var id = ctx.args[0], P = null, S = null, img = null, photo = null, photoEl = null, art = null, ui = null, alive = true;
+    var id = ctx.args[0], P = null, S = null, img = null, photo = null, photoEl = null, art = null, ui = null, alive = true, stopDots = null, sendT = 0;
     if (!id) { UI.go('studio'); return Promise.resolve(); }
-    var st = Object.assign({ q: null, opacity: 0.85, wall_cm: 300, show: 'lines' }, UI.store.get('mock.' + id, null) || {});
+    var st = Object.assign({ q: null, opacity: 0.85, wall_cm: 300, show: 'lines', light: true }, UI.store.get('mock.' + id, null) || {});
     view.innerHTML = '<div class="ui-wrap"><div class="ui-skel" style="height:520px"></div></div>';
 
     function save() { UI.store.set('mock.' + id, st); }
@@ -355,10 +416,11 @@
       var has = !!photo;
       view.innerHTML = '<div class="ui-wrap">' +
         '<div class="ed-top"><a class="ui-btn ghost icon" href="#edit/' + esc(id) + '" data-go="edit/' + esc(id) + '" aria-label="Back to the editor">' + UI.icon('back') + '</a>' +
-        '<div class="fl-head"><h1>See it on my wall</h1><p class="muted small">' + esc(P.title) + ' · ' + esc(WT.fmtSize({ w: P.w, h: P.h, settings: S })) + '</p></div></div>' +
+        '<div class="fl-head"><h1>See it on my wall</h1><p class="muted small">' + esc(P.title) + ' · ' + esc(WT.fmtSize({ w: P.w, h: P.h, settings: S })) + '</p></div>' + (has ? '<button class="ui-btn primary" data-mk="send">' + UI.icon('share') + 'Send to a client</button>' : '') + '</div>' +
         '<div class="ed-main"><div class="ed-stage-wrap">' +
         (has ? '<div class="mk-stage" data-stage><img data-photo alt="Your wall" src="' + photo + '"><canvas class="pin-art" data-art></canvas></div>' +
-          '<p class="small muted" style="margin:10px 0 0">Drag the four corners onto the spot you want (or onto the marks you drew on the wall). Drag the middle to move it.</p>'
+          '<p class="small muted" style="margin:10px 0 0">Drag the four corners onto the spot you want (or onto the marks you drew on the wall). Drag the middle to move it.</p>' +
+          (hasMarks(P) ? '<div class="ui-row" style="margin-top:8px"><button class="ui-btn sm" data-mk="marks" aria-pressed="false">' + UI.icon('target') + 'Line up on my marks</button><span class="small" role="status" data-dotsay></span></div>' : '')
           : '<label class="mk-empty"><input type="file" accept="image/*" data-file hidden>' + UI.icon('camera') +
           '<b>Add a photo of your wall</b><span>Stand straight in front of it. The photo stays in this browser and is never uploaded.</span><span class="ui-btn primary">' + UI.icon('upload') + 'Choose a photo</span></label>') +
         '</div><div class="ed-panel">' +
@@ -375,11 +437,12 @@
             return '<button data-show="' + o[0] + '" class="' + (st.show === o[0] ? 'on' : '') + '" aria-pressed="' + (st.show === o[0]) + '">' + o[1] + '</button>';
           }).join('') + '</div>' +
           '<label class="ed-sl"><span>Opacity</span><input class="ui-range" type="range" min="0.1" max="1" step="0.05" value="' + st.opacity + '" data-opacity><output data-out>' + Math.round(st.opacity * 100) + '%</output></label>' +
-          '<div class="ui-row" style="margin-top:12px"><button class="ui-btn sm primary" data-mk="png">' + UI.icon('download') + 'Download picture</button>' +
+          '<label class="ui-check"><input type="checkbox" data-light' + (st.light !== false ? ' checked' : '') + '> Keep the light and shadows of the wall on the finished picture</label>' +
+          '<div class="ui-row" style="margin-top:12px"><button class="ui-btn sm" data-mk="png">' + UI.icon('download') + 'Download picture</button>' +
           '<button class="ui-btn sm ghost" data-mk="reset">' + UI.icon('refresh') + 'Reset corners</button></div>' +
-          '<p class="small muted" style="margin:8px 0 0">Send the picture to whoever shares the wall with you, or to a client, before a drop of paint.</p></div>' : '') +
+          '<p class="small muted" style="margin:8px 0 0">A client can see it before and after, and approve it, with <b>Send to a client</b>.</p></div>' : '') +
         '</div></div></div>';
-      art = null; ui = null;
+      art = null; ui = null; stopDots = null;
       if (!has) return;
       photoEl = view.querySelector('[data-photo]');
       var go = function () {
@@ -391,9 +454,12 @@
       };
       if (photoEl.complete && photoEl.naturalWidth) go(); else photoEl.addEventListener('load', go, { once: true });
     }
-    function exportPng() {
-      var W = photoEl.naturalWidth, H = photoEl.naturalHeight;
-      var big = artCanvas(P, img, S, 2048, { pad: 0.05, original: st.show === 'picture', noOverlay: st.show === 'picture' });
+    /* The wall photo with the picture on it. o: max (longest side), show ('lines' | 'picture'). The finished picture takes over the
+       light of the wall: every pixel gets the photo's brightness there, compared with the middle brightness under the picture. */
+    function compose(o) {
+      var k = Math.min(1, (o.max || 1e9) / Math.max(photoEl.naturalWidth, photoEl.naturalHeight)), W = Math.round(photoEl.naturalWidth * k), H = Math.round(photoEl.naturalHeight * k), pic = o.show === 'picture';
+      var big = artCanvas(P, img, S, 2048, { pad: 0.05, original: pic, noOverlay: pic });
+      if (pic && WT.plan.room({ w: P.w, h: P.h, settings: S }).bare) big.canvas = WT.plan.bare(big.canvas);
       var q = st.q.map(function (p) { return [p[0] * W, p[1] * H]; });
       // the picture rectangle sits inside big.canvas at (ox, oy): warp the whole canvas so its picture corners land on q
       var H0 = PIN.homography(q), u0 = -big.ox / big.aw, v0 = -big.oy / big.ah, u1 = 1 + big.ox / big.aw, v1 = 1 + big.oy / big.ah;
@@ -401,7 +467,36 @@
       var c = WT.canvas(W, H), g = c.getContext('2d'), layer = WT.canvas(W, H);
       g.drawImage(photoEl, 0, 0, W, H);
       PIN.draw(layer.getContext('2d'), big.canvas, outer, 18);
-      g.globalAlpha = st.opacity; g.drawImage(layer, 0, 0); g.globalAlpha = 1;
+      var before = o.before ? c.toDataURL('image/jpeg', 0.84) : '';
+      if (pic && st.light !== false) wallLight(g, layer.getContext('2d', { willReadFrequently: true }), W, H);
+      g.globalAlpha = o.solid ? Math.max(0.9, st.opacity) : st.opacity; g.drawImage(layer, 0, 0); g.globalAlpha = 1;
+      return { canvas: c, g: g, W: W, H: H, before: before };
+    }
+    function wallLight(g, G, W, H) {
+      var a = g.getImageData(0, 0, W, H).data, L = G.getImageData(0, 0, W, H), d = L.data, bins = new Uint32Array(256), n = 0, i, v, mid = 0, sum = 0;
+      function lum(z) { return a[z] * 0.299 + a[z + 1] * 0.587 + a[z + 2] * 0.114; }
+      for (i = 0; i < d.length; i += 16) if (d[i + 3] > 60) { bins[lum(i) | 0]++; n++; }
+      if (!n) return;
+      while (mid < 255 && (sum += bins[mid]) < n / 2) mid++;
+      mid = Math.max(24, mid);
+      for (i = 0; i < d.length; i += 4) if (d[i + 3]) { v = Math.max(0.25, Math.min(1.5, lum(i) / mid)); d[i] *= v; d[i + 1] *= v; d[i + 2] *= v; }
+      G.putImageData(L, 0, 0);
+    }
+    /* The two pictures for the client page, handed over in memory; that page adds a note and makes the link. */
+    function send(btn) {
+      if (WT.isDevice(id) || !UI.me) { UI.toast(UI.me ? 'Save this project to your account first (the button is in the editor), then send it.' : 'Sign up free first: the link needs the picture in an account.', 'error'); if (!UI.me) UI.go('auth', 'signup'); return; }
+      btn.disabled = true; btn.textContent = 'Making the preview…';
+      sendT = setTimeout(function () {
+        try {
+          var r = compose({ max: 1600, show: 'picture', before: true, solid: true }), after = r.canvas.toDataURL('image/jpeg', 0.86), k = 360 / Math.max(r.W, r.H), t = WT.canvas(r.W * k, r.H * k);
+          t.getContext('2d').drawImage(r.canvas, 0, 0, t.width, t.height);
+          WT.previewDraft = { id: id, before: r.before, after: after, thumb: t.toDataURL('image/jpeg', 0.8), size: WT.fmtSize({ w: P.w, h: P.h, settings: S }) };
+          UI.go('client', id);
+        } catch (e) { UI.toast('That preview could not be made: ' + e.message, 'error'); btn.disabled = false; btn.innerHTML = UI.icon('share') + 'Send to a client'; }
+      }, 40);
+    }
+    function exportPng() {
+      var r = compose({ show: st.show }), W = r.W, H = r.H, c = r.canvas, g = r.g;
       var fs = Math.max(12, Math.round(W / 70)), label = P.title + ' · ' + WT.fmtSize({ w: P.w, h: P.h, settings: S }) + ' · WallTracer';
       g.font = '600 ' + fs + 'px Inter, Arial, sans-serif'; g.textBaseline = 'bottom';
       var tw = g.measureText(label).width;
@@ -421,6 +516,7 @@
 
     view.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.matches('[data-light]')) { st.light = t.checked; save(); return; }
       if (t.matches('[data-file]')) { var f = WT.firstFile(t); t.value = ''; if (f) setPhoto(f); }
       else if (t.matches('[data-wallcm]')) { var n = parseFloat(t.value); if (n >= 10) { st.wall_cm = Math.min(5000, n); save(); } }
     });
@@ -437,7 +533,13 @@
       }
       if (!(b = e.target.closest('[data-mk]'))) return;
       var a = b.getAttribute('data-mk');
-      if (a === 'real') { var inp = view.querySelector('[data-wallcm]'), n = parseFloat(inp && inp.value); if (n >= 10) st.wall_cm = Math.min(5000, n); realSize(); save(); apply(); }
+      if (a === 'send') send(b);
+      else if (a === 'marks') {
+        var on = !stopDots; if (stopDots) { stopDots(); stopDots = null; }
+        b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? 'Done' : 'Line up on my marks'; var say = view.querySelector('[data-dotsay]'); say.textContent = '';
+        if (on) stopDots = aligner(stage(), P, S, quadPx, setPx, function (t) { say.textContent = t; });
+      }
+      else if (a === 'real') { var inp = view.querySelector('[data-wallcm]'), n = parseFloat(inp && inp.value); if (n >= 10) st.wall_cm = Math.min(5000, n); realSize(); save(); apply(); }
       else if (a === 'reset') { st.q = PIN.fit(art.aw / art.ah, size()[0], size()[1], 0.2); save(); apply(); }
       else if (a === 'png') { try { exportPng(); } catch (err) { UI.toast('That picture could not be made: ' + err.message, 'error'); } }
       else if (a === 'remove') {
@@ -459,7 +561,7 @@
       document.title = 'See it on my wall · ' + P.title + ' · ' + UI.config.name;
       return photoOp('get', id).catch(function () { return null; }).then(function (ph) { photo = ph || null; layout(); });
     }).catch(function (e) { errorView(view, e); });
-    return { ready: ready, destroy: function () { alive = false; window.removeEventListener('resize', onResize); } };
+    return { ready: ready, destroy: function () { alive = false; clearTimeout(sendT); window.removeEventListener('resize', onResize); } };
   });
 
   /* ================================================================== print: real size on paper */
@@ -468,7 +570,7 @@
   function colName(i) { return i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + i % 26); }
 
   UI.page('print', { title: 'Print at real size' }, function (view, ctx) {
-    var id = ctx.args[0], P = null, S = null, img = null, alive = true, comp = null, busy = false;
+    var id = ctx.args[0], P = null, S = null, img = null, alive = true, comp = null, busy = false, only = '', rows = [];
     if (!id) { UI.go('studio'); return Promise.resolve(); }
     var st = Object.assign({ paper: 'a4', orient: 'portrait', overlap: 1, cols: 0 }, UI.store.get('print', null) || {});
     view.innerHTML = '<div class="ui-wrap"><div class="ui-skel" style="height:520px"></div></div>';
@@ -494,15 +596,18 @@
     /* The picture on white with dark lines, at k px per mm (at most 4000 px on the long side). */
     function composite() {
       var z = sizeMm(), k = Math.min(6, 4000 / Math.max(z.w, z.h));
-      var key = [k, S.look, S.detail, S.levels, S.contrast, S.brightness, S.invert, S.mirror, S.rotate, S.smooth, S.trace, S.thickness].join('|');
+      var key = [k, S.look, S.detail, S.levels, S.contrast, S.brightness, S.invert, S.mirror, S.rotate, S.smooth, S.trace, S.thickness, only, JSON.stringify(S.bend)].join('|');
       if (comp && comp.key === key) return comp;
       var art = WT.process(img, Object.assign({}, S, { color: '#1a1a1a', halo: false }), Math.round(Math.max(z.w, z.h) * k));
       var c = WT.canvas(z.w * k, z.h * k), g = c.getContext('2d');
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+      if (only) art = WT.only.canvas(art, img, Object.assign({}, P, { settings: S }), only, { fill: 0.22, line: '#1a1a1a' });
       g.drawImage(art, 0, 0, c.width, c.height);
+      WT.bend.draw(g, 0, 0, c.width, c.height, { w: P.w, h: P.h, settings: S });
       comp = { key: key, canvas: c, k: c.width / z.w };
       return comp;
     }
+    function fold() { var z = WT.sizeCm({ w: P.w, h: P.h, settings: S }); return WT.bend.say(WT.bend.shape(S.bend), z.w, z.h, function (cm) { return WT.plan.len(cm, S.unit); }); }
     function fmt(cm) { return WT.fmtLen(cm, S.unit); }
     function num(cm) { return WT.fmtLen(cm, S.unit).replace(/ (cm|in)$/, ''); }
 
@@ -523,6 +628,8 @@
         }).join('') + '</div></div>' +
         '<label class="ed-sl"><span>Overlap</span><input class="ui-range" type="range" min="0" max="3" step="0.5" value="' + st.overlap + '" data-overlap><output data-ovout>' + st.overlap + ' cm</output></label>' +
         '<p class="pr-sum" data-sum><b>' + UI.plural(pl.pages, 'page') + '</b> · ' + pl.cols + ' across × ' + pl.rows + ' down, plus a map page</p>' +
+        '<label class="ui-field" style="margin-bottom:12px"><span>What to print</span><select data-only><option value="">The whole picture</option>' + rows.map(function (r) { return '<option value="' + esc(r.hex) + '"' + (r.hex === only ? ' selected' : '') + '>Only colour ' + esc(WT.only.name(r)) + '</option>'; }).join('') + '</select></label>' +
+        (fold() ? '<p class="small">' + esc(fold()) + ' It is drawn on the sheets as a dashed line. Print, tape and fold: sizes along the wall stay true.</p>' : '') +
         (tooMany ? '<p class="ui-note">That is a lot of paper. Make it smaller in the editor, use the projector mode, or the grid sheet below (one page).</p>' : '') +
         '<button class="ui-btn primary" data-print="tiles"' + (tooMany ? ' disabled' : '') + '>' + UI.icon('print') + 'Print ' + UI.plural(pl.pages + 1, 'page') + '</button>' +
         '<p class="small muted" style="margin:10px 0 0">In the print dialog choose <b>Actual size / 100%</b>, not "Fit to page". Each sheet has a 5 cm bar: check it with a ruler.</p></div>' +
@@ -587,7 +694,7 @@
       return blobUrl(mapCv).then(function (mapUrl) {
         out.push('<div class="pr-sheet" style="width:' + pp.W + 'mm;height:' + pp.H + 'mm;padding:' + MARGIN + 'mm">' +
           '<h1>' + esc(P.title) + '</h1><p>' + esc(WT.fmtSize({ w: P.w, h: P.h, settings: S })) + ' on the wall · ' + UI.plural(pl.pages, 'sheet') + ' (' + pl.cols + ' across × ' + pl.rows + ' down) · ' +
-          esc(pp.label) + ' ' + esc(st.orient) + ' · overlap ' + st.overlap + ' cm</p>' +
+          esc(pp.label) + ' ' + esc(st.orient) + ' · overlap ' + st.overlap + ' cm' + (only ? ' · only colour ' + esc(WT.only.name(rows.filter(function (r) { return r.hex === only; })[0] || { no: '', hex: only })) : '') + '</p>' + (fold() ? '<p>' + esc(fold()) + '</p>' : '') +
           '<img class="pr-map" src="' + mapUrl + '" alt="">' +
           '<p>Print at <b>Actual size / 100%</b>. Lay the sheets out by their names (A1 top-left), overlap them so the dashed lines meet, and tape them. Made with WallTracer.</p>' +
           '<div class="pr-cal">' + rulerSvg() + '</div></div>');
@@ -681,6 +788,7 @@
       });
     }
 
+    view.addEventListener('change', function (e) { if (e.target.matches('[data-only]')) { only = e.target.value; preview(); } });
     view.addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-paper]'))) { st.paper = b.getAttribute('data-paper'); save(); layout(); return; }
@@ -705,11 +813,12 @@
     var rT = null;
     function onResize() { clearTimeout(rT); rT = setTimeout(preview, 150); }
     window.addEventListener('resize', onResize);
-    window.WT_FLAT = { screen: 'print', state: function () { var pl = plan(); return { pages: pl.pages, cols: pl.cols, rows: pl.rows, paper: st.paper, orient: st.orient, overlap: st.overlap }; } };
+    window.WT_FLAT = { screen: 'print', state: function () { var pl = plan(); return { pages: pl.pages, cols: pl.cols, rows: pl.rows, paper: st.paper, orient: st.orient, overlap: st.overlap, only: only }; } };
 
     var ready = loadProject(id).then(function (r) {
       if (!alive) return;
       P = r.P; S = r.S; img = r.img;
+      rows = WT.only.rows(img, Object.assign({}, P, { settings: S })); only = WT.only.get(id); if (!rows.some(function (q) { return q.hex === only; })) only = '';
       document.title = 'Print · ' + P.title + ' · ' + UI.config.name;
       layout();
     }).catch(function (e) { errorView(view, e); });

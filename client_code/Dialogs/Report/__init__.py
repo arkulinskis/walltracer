@@ -8,7 +8,7 @@ REASONS = [("It uses my work or a brand without permission", "rights"), ("It sho
 
 
 class Report(ReportTemplate):
-    """Report a shared link or a Showcase wall (server: Sharing.report_content; read in Admin, Reports). Closes with True when sent."""
+    """Report a shared link, a client preview or a Showcase wall (server: Sharing.report_content; read in Admin, Reports). Closes with True when sent."""
 
     def __init__(self, kind="share", target="", **properties):
         self.kind, self.target = kind, target

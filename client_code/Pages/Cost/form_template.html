@@ -1,0 +1,48 @@
+<anvil-form layout="WallTracer.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap wl-page">
+      <div class="ed-top"><div class="fl-head"><h1>Headset or projector: what does it cost you?</h1></div></div>
+      <p class="wl-lead">Fill in your own numbers. They stay in this browser. Sometimes a projector is simply the better buy, and WallTracer works with both.</p>
+      <div class="wl-two wl-costs">
+        <section aria-label="Your numbers"><h2>Your numbers</h2>
+          <div class="wl-nums">
+            <label class="ui-field"><span>Murals a year</span><input type="number" min="0" step="1" data-key="murals" anvil:dom-node="n_murals" anvil:on-dom:input="self.number_input"></label>
+            <label class="ui-field"><span>Rental days for one mural</span><input type="number" min="0" step="any" data-key="days" anvil:dom-node="n_days" anvil:on-dom:input="self.number_input"></label>
+            <label class="ui-field"><span>Count over how many years</span><input type="number" min="1" max="10" step="1" data-key="years" anvil:dom-node="n_years" anvil:on-dom:input="self.number_input"></label>
+          </div>
+          <h3>Prices, in any currency</h3>
+          <div class="wl-nums">
+            <label class="ui-field"><span>Projector rental, a day</span><input type="number" min="0" step="any" data-key="rent" anvil:dom-node="n_rent" anvil:on-dom:input="self.number_input"></label>
+            <label class="ui-field"><span>Fetching and returning it, each time</span><input type="number" min="0" step="any" data-key="trip" anvil:dom-node="n_trip" anvil:on-dom:input="self.number_input"></label>
+            <label class="ui-field"><span>Headset</span><input type="number" min="0" step="any" data-key="headset" anvil:dom-node="n_headset" anvil:on-dom:input="self.number_input"></label>
+            <label class="ui-field"><span>Headset extras, a year</span><input type="number" min="0" step="any" data-key="keep" anvil:dom-node="n_keep" anvil:on-dom:input="self.number_input"></label>
+            <label class="ui-field"><span>Paid apps, once</span><input type="number" min="0" step="any" data-key="app" anvil:dom-node="n_app" anvil:on-dom:input="self.number_input"></label>
+            <label class="ui-field"><span>Projector to buy</span><input type="number" min="0" step="any" data-key="projector" anvil:dom-node="n_projector" anvil:on-dom:input="self.number_input"></label>
+            <label class="ui-field"><span>Projector lamp and care, a year</span><input type="number" min="0" step="any" data-key="lamp" anvil:dom-node="n_lamp" anvil:on-dom:input="self.number_input"></label>
+          </div>
+          <anvil-component type="Button" name="reset_button" prop:text="Back to the example prices" prop:role='["btn", "btn-ghost", "btn-sm", "ic-refresh"]'></anvil-component>
+        </section>
+        <section aria-label="The result"><h2 role="status" anvil:dom-node="verdict"></h2><p anvil:dom-node="even"></p>
+          <div class="wl-bars">
+            <div class="wl-bar" anvil:name="row_headset"><span>Your own headset</span><b anvil:dom-node="t_headset"></b><div><i anvil:dom-node="b_headset"></i></div><small anvil:dom-node="p_headset"></small></div>
+            <div class="wl-bar" anvil:name="row_rent"><span>Rented projector</span><b anvil:dom-node="t_rent"></b><div><i anvil:dom-node="b_rent"></i></div><small anvil:dom-node="p_rent"></small></div>
+            <div class="wl-bar" anvil:name="row_own"><span>Your own projector</span><b anvil:dom-node="t_own"></b><div><i anvil:dom-node="b_own"></i></div><small anvil:dom-node="p_own"></small></div>
+          </div>
+        </section>
+      </div>
+      <section class="wl-sec"><h2>Not only money</h2>
+        <dl class="wl-how">
+          <div><dt>A projector is better</dt><dd>High up, because nobody should wear a headset on a ladder. For several people at once, for long days, outdoors at night, and for people who don't like a headset.</dd></div>
+          <div><dt>A headset is better</dt><dd>In daylight, in narrow rooms where a projector can't stand far enough back, and when your own shadow would cover the picture.</dd></div>
+        </dl></section>
+      <section class="wl-sec"><h2>Where the example prices come from</h2>
+        <p class="small">US dollars, looked at on 27 December 2026. Prices change and differ by country: type your own.</p>
+        <ul class="small wl-src">
+          <li>Headset: Meta Quest 3S from $349.99, Quest 3 $599.99, US list prices from 19 April 2026. <a href="https://www.meta.com/blog/update-meta-quest-pricing/" target="_blank" rel="noopener">Meta</a></li>
+          <li>Rental: $60 a day for 1,200 lumens and $120 for 3,000 lumens in one American university's price list of 12 January 2026. <a href="https://bgsu.edu/bowen-thompson-student-union/conference-and-event-services/av-price-list" target="_blank" rel="noopener">BGSU</a>. A rental site names $25 to $75 between private people and $80 to $150 in shops, 22 May 2026. <a href="https://www.yoodlize.com/blog/projector-rental-vs-buying-san-francisco" target="_blank" rel="noopener">Yoodlize</a></li>
+          <li>Projector to buy: $359.99 for a 4,000 lumen office model, the ViewSonic PA503S, on the maker's own site. <a href="https://www.viewsonic.com" target="_blank" rel="noopener">ViewSonic</a></li>
+          <li>Fetching and returning, lamp and care: our guesses, not sourced.</li>
+        </ul></section>
+    </div>
+  </anvil-block>
+</anvil-form>

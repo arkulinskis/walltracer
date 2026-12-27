@@ -4,6 +4,7 @@
     state.set_me(me)           after sign in / sign out / a profile change
     state.call(fn, *args)      anvil.server.call that turns an expected {"ok": False, "error": ...} reply into a toast
                                and returns None; any other reply comes back unchanged. Unexpected errors still raise.
+    state.ask(fn, *args)       call_quiet that always gives a dict back (offline = ok False + error), for a page that opens
     state.toast(msg, kind)     a short notification; kind "ok" or "error" picks the colour (theme roles)
     state.store_get/store_set  this browser's storage (same keys as the JavaScript version, so drafts carry over)
     state.set_theme(t)         "auto", "light" or "dark"
@@ -62,6 +63,11 @@ def call_quiet(fn, *args):
         return anvil.server.call_s(fn, *args)
     except anvil.server.AppOfflineError:
         return None
+
+
+def ask(fn, *args) -> dict:
+    """call_quiet for a page's first question: always a dict, {"ok": False, "error": ...} when there is no connection."""
+    return call_quiet(fn, *args) or {"ok": False, "error": "You seem to be offline. Try again in a moment."}
 
 
 def set_attr(component, name, value):

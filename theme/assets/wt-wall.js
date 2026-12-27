@@ -263,6 +263,19 @@
     for (k = Math.ceil(-wcm / 2 / q); k * q <= wcm / 2 + 1e-9; k++) out.push({ v: true, at: wcm / 2 + k * q, text: k ? (Math.abs(k) * 90) + '° round' : 'Front of the column' });
     return out;
   };
+  /* The same lines drawn over a picture: before folding the paper, before painting round the corner. */
+  B.draw = function (g, X, Y, W, H, p, ink) {
+    var sh = B.shape(WT.settings(p.settings).bend); if (!sh) return;
+    var z = WT.sizeCm(p), lw = Math.max(1.5, Math.min(W, H) / 240), fs = Math.max(10, Math.min(W, H) / 34);
+    g.save(); g.strokeStyle = g.fillStyle = ink || '#2563c9'; g.lineWidth = lw; g.setLineDash([lw * 6, lw * 3, lw, lw * 3]); g.font = '700 ' + fs + 'px Inter, Arial, sans-serif';
+    B.lines(sh, z.w, z.h).forEach(function (l) {
+      var a = l.v ? X + l.at / z.w * W : Y + H - l.at / z.h * H; g.beginPath();
+      if (l.v) { g.moveTo(a, Y); g.lineTo(a, Y + H); } else { g.moveTo(X, a); g.lineTo(X + W, a); } g.stroke();
+      g.save(); g.setLineDash([]); g.translate(l.v ? a + fs * 0.4 : X + fs * 0.6, l.v ? Y + H - fs * 0.8 : a - fs * 0.5); if (l.v) g.rotate(-Math.PI / 2); g.textBaseline = l.v ? 'top' : 'alphabetic';
+      g.lineWidth = fs * 0.28; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText(l.text, 0, 0); g.fillText(l.text, 0, 0); g.restore();
+    });
+    g.restore();
+  };
   B.say = function (shape, wcm, hcm, fmt) {
     if (!shape || !shape.kind) return '';
     if (shape.kind === 'column') {

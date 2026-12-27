@@ -11,11 +11,12 @@ YT_HOWTO = "3LTQFqJTfTM"
 
 class Landing(LandingTemplate):
     """#landing (also "About" for members): the promise, an example mural in the 3D room (Components/RoomScene: three
-    examples, a width slider, the paints it needs), how it works, the five ways onto the wall, features, real walls from the
+    examples, a width slider, the paints it needs, and "Stop for the night": four marks bring the picture back), how it works, the five ways onto the wall, features, real walls from the
     Showcase (our own examples are left out), questions, the Watch section. Static copy lives in the template."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        self.night = wt.NULL
         me = state.me()
         self.guest_cta.visible = self.band_guest.visible = not me
         self.member_cta.visible = self.band_member.visible = bool(me)
@@ -34,16 +35,28 @@ class Landing(LandingTemplate):
         self.scene.add_event_handler("x-changed", self._changed)
         self.show_example("hills")
 
+    @handle("", "hide")
+    def form_hide(self, **event_args):
+        if self.night is not None:
+            self.night.destroy()
+            self.night = wt.NULL
+
     def show_example(self, key):
         wt.mark(self, "data-example", key)
+        if self.night is not None:
+            self.night.destroy()
+            self.night = wt.NULL
         if self.scene.load_example(key):
             self.dom_nodes["width"].value = str(self.scene.ctl.project().settings.width_cm)
+            self.night = wt.WT.map.night(self.scene.dom_nodes["host"], self.scene.ctl)   # "Stop for the night": the marks
             self._changed()
 
     def example_click(self, event):
         self.show_example(event.currentTarget.getAttribute("data-example"))
 
     def width_slide(self, event):
+        if self.night is not None:
+            self.night.end()
         self.scene.patch(live=True, width_cm=float(event.currentTarget.value))
 
     def width_end(self, event):

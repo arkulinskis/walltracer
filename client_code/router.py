@@ -30,6 +30,12 @@ PAGES = {
     "room": (None, "Stand in the room"),
     "paint": (None, "Paint list"),
     "see": (None, "A shared picture"),
+    "hold": (None, "Marks on your wall"),
+    "join": (None, "Paint a wall together"),
+    "ladder": (None, "Ladder zones"),
+    "client": ("user", "Client previews"),
+    "preview": (None, "A preview for you"),
+    "cost": (None, "Headset or projector: the cost"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
@@ -37,7 +43,7 @@ NAV = [("studio", "Studio", "image"), ("library", "Library", "layers"), ("showca
        ("guide", "Guide", "info")]
 CHROMELESS = {"trace", "project"}
 APP_NAME = "WallTracer"
-_r: dict = {"after": "", "listening": False, "page": ""}
+_r: dict = {"after": "", "listening": False, "page": "", "turn": 0}
 
 
 def _form(name):
@@ -84,6 +90,24 @@ def _form(name):
     if name == "see":
         from .Pages.See import See
         return See
+    if name == "hold":
+        from .Pages.Hold import Hold
+        return Hold
+    if name == "join":
+        from .Pages.Join import Join
+        return Join
+    if name == "ladder":
+        from .Pages.Ladder import Ladder
+        return Ladder
+    if name == "client":
+        from .Pages.Client import Client
+        return Client
+    if name == "preview":
+        from .Pages.Preview import Preview
+        return Preview
+    if name == "cost":
+        from .Pages.Cost import Cost
+        return Cost
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile
@@ -128,7 +152,11 @@ def show():
     _r["page"] = name
     window.document.title = PAGES[name][1] + " · " + APP_NAME
     window.UI_READY = False
-    page = _form(name)(args=args)
+    _r["turn"] += 1
+    turn = _r["turn"]
+    page = _form(name)(args=args)   # may wait for the server: a slower earlier page must not cover a newer one
+    if turn != _r["turn"]:
+        return
     anvil.open_form(page)
     shell = getattr(page, "layout", None)
     if shell is not None and hasattr(shell, "refresh"):

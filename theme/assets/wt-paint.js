@@ -17,7 +17,7 @@
     o = o || {}; if (typeof p === 'string') p = JSON.parse(p);
     return WT.loadImage(p.image).then(function (img) {
       p = Object.assign({}, p, { settings: WT.settings(p.settings) });
-      var q, list, focus = '', saveT = 0, pend = false, says = null, cv = document.createElement('canvas');
+      var q, list, focus = '', saveT = 0, pend = false, roomToo = false, says = null, cv = document.createElement('canvas');
       cv.className = 'pn-map'; cv.setAttribute('role', 'img'); el.innerHTML = ''; el.appendChild(cv);
       function count() { q = WT.plan.colours(img, p); list = WT.plan.list(q.colours, p); }
       function draw() {
@@ -32,12 +32,19 @@
       }
       function flush() {
         clearTimeout(saveT); if (!pend) return; pend = false;
-        WT.store.update(p.id, { settings: { paint: p.settings.paint } }).then(function () { if (says) says('Saved'); }, function (e) { if (says) says(''); UI.toast('That change was not saved: ' + ((e && e.message) || e), 'error'); });
+        WT.store.update(p.id, { settings: roomToo ? { paint: p.settings.paint, room: p.settings.room } : { paint: p.settings.paint } }).then(function () { if (says) says('Saved'); }, function (e) { if (says) says(''); UI.toast('That change was not saved: ' + ((e && e.message) || e), 'error'); });
       }
       count(); draw();
       var ctl = {
         title: function () { return p.title; },
-        listJson: function () { return JSON.stringify(Object.assign({}, list, { paint: WT.plan.paint(p), size: WT.fmtSize(p), found: q.colours.length, coverValue: WT.plan.coverTo(list.cover, list.unit) })); },
+        listJson: function () { return JSON.stringify(Object.assign({}, list, { paint: WT.plan.paint(p), size: WT.fmtSize(p), found: q.colours.length, coverValue: WT.plan.coverTo(list.cover, list.unit), done: p.painted || {}, shop: WT.plan.shop(list), have: UI.store.get('shop.' + p.id, {}) || {},
+          wall: { w: WT.plan.room(p).wall_w, h: WT.plan.room(p).wall_h } })); },
+        have: function (key, on) { var h = Object.assign({}, UI.store.get('shop.' + p.id, {}) || {}); if (on) h[key] = 1; else delete h[key]; UI.store.set('shop.' + p.id, h); },
+        finish: function (hex, on) { return WT.finish(p, hex, on).then(function () { return true; }, function () { return false; }); },
+        only: function (hex) { WT.only.set(p.id, hex); },
+        wall: function (w, h) {   // the size of the wall, shared with Stand in the room
+          p.settings = Object.assign({}, p.settings, { room: Object.assign({}, p.settings.room, w ? { wall_w: w } : {}, h ? { wall_h: h } : {}) }); count(); roomToo = pend = true; if (says) says('Saving…'); clearTimeout(saveT); saveT = setTimeout(flush, 700);
+        },
         patch: function (x) {
           if (typeof x === 'string') x = JSON.parse(x);
           var was = WT.plan.paint(p), now = Object.assign({}, p.settings.paint, x);
@@ -50,8 +57,9 @@
         saved: function (fn) { says = fn; },
         text: function () {
           var L = [p.title + ', ' + WT.fmtSize(p), list.coats + (list.coats === 1 ? ' coat, ' : ' coats, ') + list.coverText + ', ' + list.extra + '% spare'];
-          if (list.base.on) L.push('Wall colour: ' + list.base.areaText + ', ' + list.base.needText + ' (buy ' + list.base.buyText + ')');
-          list.rows.forEach(function (r) { L.push(r.no + '. ' + (r.name ? r.name + ' ' : '') + r.hex + ': ' + r.areaText + (r.skip ? ', bare wall' : ', ' + r.needText + ' (buy ' + r.buyText + ')')); });
+          if (list.base.on) L.push('Wall colour: ' + list.base.areaText + ', ' + list.base.needText);
+          list.rows.forEach(function (r) { L.push(r.no + '. ' + (r.name ? r.name + ' ' : '') + r.hex + ': ' + r.areaText + (r.skip ? ', bare wall' : ', ' + r.needText)); });
+          L.push('', 'Shopping list'); WT.plan.shop(list).forEach(function (x) { L.push('- ' + x.name + (x.nos.length > 1 ? ' (colours ' + x.nos.join(', ') + ')' : '') + ': ' + x.buyText); });
           return L.join('\n');
         },
         map: function () { var c = WT.plan.paintCanvas(q, list, { numbers: true, scale: Math.max(1, 3000 / Math.max(q.w, q.h)) }); c.toBlob(function (b) { WT.room.save(b, p.title + ' paint map.png'); }, 'image/png'); },

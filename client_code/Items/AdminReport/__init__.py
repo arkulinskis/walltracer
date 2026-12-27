@@ -8,14 +8,14 @@ DONE = {"removed": "taken down", "kept": "left up"}
 
 
 class AdminReport(AdminReportTemplate):
-    """Admin, Reports: one report about a shared link or a Showcase wall. item = a report from admin_reports plus host (the Admin page)."""
+    """Admin, Reports: one report about a shared link, a client preview or a Showcase wall. item = a report from admin_reports plus host (the Admin page)."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
         r, d = self.item, self.dom_nodes
         state.set_attr(self.photo, "src", r.get("thumb") or "_/theme/icon.svg")
         d["title"].textContent = r["title"] or "Untitled"
-        bits = ["Shared link" if r["kind"] == "share" else "Showcase", WHY.get(r["reason"], r["reason"]), state.ago(r["created"])]
+        bits = [{"share": "Shared link", "preview": "Client preview"}.get(r["kind"], "Showcase"), WHY.get(r["reason"], r["reason"]), state.ago(r["created"])]
         if r["gone"]:
             bits.append("already gone")
         elif r["hidden"]:
@@ -24,8 +24,8 @@ class AdminReport(AdminReportTemplate):
             bits.append(DONE.get(r["status"], r["status"]))
         d["what"].textContent = " · ".join(b for b in bits if b)
         d["details"].textContent = r["details"]
-        self.open_link.visible = r["kind"] == "share" and not r["gone"]
-        state.set_attr(self.open_link, "href", router.href("see", r["target"]))
+        self.open_link.visible = r["kind"] in ("share", "preview") and not r["gone"]
+        state.set_attr(self.open_link, "href", router.href("preview" if r["kind"] == "preview" else "see", r["target"]))
         self.down_button.visible = not r["gone"] and not r["hidden"]
         self.keep_button.visible = r["status"] == "new"
 

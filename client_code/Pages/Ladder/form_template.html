@@ -1,0 +1,33 @@
+<anvil-form layout="WallTracer.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap wl-page">
+      <div class="ed-top">
+        <a class="ui-btn ghost icon" anvil:name="back_link" href="#studio" aria-label="Back to the editor"><i class="ic ic-back" aria-hidden="true"></i></a>
+        <div class="fl-head"><h1>Ladder zones</h1><p class="muted small"><span anvil:dom-node="title"></span></p></div>
+        <span class="ed-saved" role="status" anvil:dom-node="saved"></span>
+        <a class="ui-btn" anvil:name="beam_link" href="#studio"><i class="ic ic-sun" aria-hidden="true"></i>Projector or tablet</a>
+      </div>
+      <div class="ui-empty" anvil:name="problem"><i class="ic ic-info" aria-hidden="true"></i><h2>This picture can't be shown</h2><p anvil:dom-node="problem_text"></p><a class="ui-btn" href="#studio">Back to the studio</a></div>
+      <div anvil:name="body">
+        <div class="wl-two">
+          <div><div anvil:dom-node="host"></div><p class="small muted">Press a zone when it is finished. The orange frame is the one to do next.</p></div>
+          <section aria-label="The zones">
+            <p class="pn-total" role="status"><b anvil:dom-node="done"></b>. <span anvil:dom-node="sum"></span></p>
+            <anvil-component type="RepeatingPanel" name="zones_panel" prop:item_template="WallTracer.Items.ZoneRow" prop:role='["wl-rows"]'></anvil-component>
+          </section>
+        </div>
+        <section class="wl-sec" anvil:name="sizes"><h2>What you reach</h2>
+          <div class="wl-nums">
+            <label class="ui-field"><span>From the floor, up to (<span anvil:dom-node="u_reach"></span>)</span><input type="number" min="0" step="any" data-key="reach" anvil:dom-node="n_reach" anvil:on-dom:change="self.size_change"></label>
+            <label class="ui-field"><span>Sideways from one ladder place (<span anvil:dom-node="u_span"></span>)</span><input type="number" min="0" step="any" data-key="span" anvil:dom-node="n_span" anvil:on-dom:change="self.size_change"></label>
+            <label class="ui-field"><span>Height from one step (<span anvil:dom-node="u_tall"></span>)</span><input type="number" min="0" step="any" data-key="tall" anvil:dom-node="n_tall" anvil:on-dom:change="self.size_change"></label>
+            <label class="ui-field"><span>Floor to the picture (<span anvil:dom-node="u_floor"></span>)</span><input type="number" min="0" step="any" data-key="floor" anvil:dom-node="n_floor" anvil:on-dom:change="self.size_change"></label>
+          </div>
+        </section>
+        <section class="wl-sec wl-warn"><h2>Not with the headset on</h2>
+          <p><b>Never wear a headset on a ladder, a scaffold, stairs or near an edge.</b> For the high zones use a projector, printed sheets or a grid, and trace with the headset only where you stand on the floor.</p>
+          <p class="small muted">This page helps you plan the order. It doesn't check your ladder, the floor or the weather, and it is no safety advice. Meta's own text for Quest 3 names stairs, balconies and uneven floors as hazards and tells you never to use it in physically hazardous places; it does not name ladders, that rule is ours. <a anvil:name="source_link" href="#guide" target="_blank" rel="noopener">Meta's health and safety page</a>, looked at on 27 December 2026.</p></section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

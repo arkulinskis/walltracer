@@ -11,12 +11,14 @@
       <div class="pn-main" anvil:name="body">
         <div class="pn-left"><div class="pn-host" anvil:dom-node="host"></div>
           <p class="small muted">Press the eye beside a colour to see only where that colour goes.</p>
+          <p class="wl-only" role="status" anvil:name="only_part">Paint only <b anvil:dom-node="only_name"></b>: <a anvil:name="only_trace" href="#studio">in the headset</a>, <a anvil:name="only_beam" href="#studio">with a projector or tablet</a> or <a anvil:name="only_print" href="#studio">on paper</a>.</p>
         </div>
         <div class="pn-right">
           <p class="pn-total" role="status"><b anvil:dom-node="t_litres"></b> of paint for <b anvil:dom-node="t_area"></b> of painted wall, in <span anvil:dom-node="t_count"></span>.</p>
           <div class="pn-head" aria-hidden="true"><span></span><span>Paint</span><span>Area</span><span>You need</span></div>
           <anvil-component type="RepeatingPanel" name="rows_panel" prop:item_template="WallTracer.Items.PaintRow" prop:role='["pn-rows"]'></anvil-component>
-          <div class="pn-base"><label class="ui-check"><input type="checkbox" anvil:dom-node="c_base" anvil:on-dom:change="self.base_change"> I am painting the whole wall first</label><span class="small" anvil:dom-node="base_text"></span></div>
+          <div class="pn-base"><label class="ui-check"><input type="checkbox" anvil:dom-node="c_base" anvil:on-dom:change="self.base_change"> I am painting the whole wall first</label><span class="small" anvil:dom-node="base_text"></span>
+            <div class="wl-nums" anvil:name="wall_box"><label class="ui-field"><span>Wall width (<span anvil:dom-node="u_w"></span>)</span><input type="number" min="1" step="any" data-key="w" anvil:dom-node="n_wall_w" anvil:on-dom:change="self.wall_change"></label><label class="ui-field"><span>Wall height (<span anvil:dom-node="u_h"></span>)</span><input type="number" min="1" step="any" data-key="h" anvil:dom-node="n_wall_h" anvil:on-dom:change="self.wall_change"></label></div></div>
           <div class="pn-set"><h3>How you paint</h3>
             <label class="ed-sl"><span>At most</span><input class="ui-range" type="range" min="2" max="12" step="1" data-key="n" anvil:dom-node="s_n" anvil:on-dom:change="self.number_change"><output anvil:dom-node="o_n"></output></label>
             <div class="pn-nums">
@@ -26,7 +28,9 @@
             </div>
             <p class="small muted">These are estimates. Coverage is printed on the can and differs a lot between paints; rough walls and pale colours over dark ones take more. Amounts are rounded up.</p>
           </div>
-          <div class="pn-take"><h3>Take it to the shop</h3>
+          <div class="pn-take"><h3>Shopping list</h3>
+            <anvil-component type="RepeatingPanel" name="shop_panel" prop:item_template="WallTracer.Items.ShopRow" prop:role='["wl-rows"]'></anvil-component>
+            <p class="small muted">Give two colours the same name and they are bought as one paint. Painting high up? <a anvil:name="zones_link" href="#studio">Plan the ladder zones</a>.</p>
             <div class="ui-row">
               <anvil-component type="Button" name="print_button" prop:text="Print the paint sheet" prop:role='["btn", "btn-primary", "ic-print"]'></anvil-component>
               <anvil-component type="Button" name="map_button" prop:text="Save the numbered map" prop:role='["btn", "ic-download"]'></anvil-component>

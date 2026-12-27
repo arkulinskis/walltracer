@@ -237,7 +237,7 @@
         picMat.map = linMat.map = A.tex; picMat.needsUpdate = linMat.needsUpdate = true;
       }
       pic.material = lines ? linMat : picMat; linMat.opacity = sc.opacity == null ? 1 : sc.opacity;
-      pic.visible = !!sc.pic; pic.scale.set(sc.w / 100, sc.h / 100, 1); pic.position.x = room.x / 100 - W / 2; pic.position.y = room.y / 100;
+      pic.visible = !!sc.pic; pic.scale.set(sc.w / 100, sc.h / 100, 1); pic.position.x = room.x / 100 - W / 2; pic.position.y = room.y / 100; pic.rotation.z = h.tilt || 0;
     }
     /* Measurements on the wall: width, height, and where the edges are from the floor and the nearest corner. */
     function drawMarks() {
@@ -315,6 +315,11 @@
       var p = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), 0), new T.Vector3());
       return p ? { x: p.x * 100 + sc.room.wall_w / 2, y: p.y * 100, on: ray.intersectObject(pic).length > 0 } : null;
     };
+    A.screen = function (x, y, box) {   // the other way: centimetres on the wall -> pixels inside the stage, null behind the camera
+      cam.updateMatrixWorld(); var v = new T.Vector3(x / 100 - sc.room.wall_w / 200, y / 100, 0.004).project(cam);
+      return v.z > 1 ? null : [(v.x + 1) / 2 * box.width, (1 - v.y) / 2 * box.height];
+    };
+    A.tilt = function () { setPic(); };
     A.shot = function (w, hh) {
       var el = ctx.el, pr = R.getPixelRatio(), keep = [now, goal, A.asp], c = WT.canvas(w, hh);
       R.setPixelRatio(1); R.setSize(w, hh, false); A.asp = w / hh; cam.aspect = A.asp; goal = spot(h.name); now = goal.slice(); put(); R.shadowMap.needsUpdate = true; R.render(scene, cam);
@@ -369,6 +374,8 @@
       set: function (next) { var was = h.scene; h.scene = next; if (h.api) { h.api.setScene(next, was); if (stage) stage.redraw(); } else if (!o.keepStill) { var s = el.querySelector('.nd-still'); if (s) s.remove(); el.insertAdjacentHTML('afterbegin', RM.still(next)); } },
       view: function (name) { h.name = name; h.turn = 0; if (h.api) { h.api.aim(false); if (stage) stage.redraw(); } },
       viewName: function () { return h.name; },
+      screen: function (x, y) { return h.api ? h.api.screen(x, y, el.getBoundingClientRect()) : null; },
+      tilt: function (rad) { h.tilt = rad; if (h.api) { h.api.tilt(); if (stage) stage.redraw(); } },
       scene: function () { return h.scene; },
       info: function () { return h.api ? h.api.info() : null; },
       shot: function (w, hh, caption, bg) {
@@ -424,6 +431,7 @@
           if (r) r.set(sc); if (!live) keep(); if (o.onchange && was !== s) o.onchange(!live);
         },
         view: function (v) { if (r) r.view(v); }, viewName: function () { return r ? r.viewName() : ''; },
+        screen: function (x, y) { return r ? r.screen(x, y) : null; }, tilt: function (rad) { if (r) r.tilt(rad); },
         centre: function () { var rm = Object.assign({}, p.settings.room); delete rm.x; delete rm.y; p.settings = Object.assign({}, p.settings, { room: rm }); ctl.patch({}); },
         saved: function (fn) { says = fn; }, changed: function (fn) { o.onchange = fn; },
         shot: function () {

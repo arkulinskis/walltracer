@@ -204,6 +204,20 @@
       base: { on: o.base, m2: wall, litres: wl, areaText: PL.fmtArea(wall, u), needText: PL.fmtVol(wl, u), buyText: PL.fmtBuy(wl, u) } };
   };
 
+  /* What to put in the basket: colours you gave the same name are one paint, so their amounts are added before the cans are chosen.
+     [{key, name, hex: [..], nos: [..], litres, needText, buyText, wall}] */
+  PL.shop = function (list) {
+    var out = [], by = {};
+    if (list.base.on) out.push({ key: 'wall', name: 'The wall itself', hex: [], nos: [], litres: list.base.litres, wall: true });
+    list.rows.forEach(function (r) {
+      if (r.skip) return; var k = r.name ? r.name.trim().toLowerCase() : r.hex, x = by[k];
+      if (!x) { x = by[k] = { key: k, name: r.name || r.hex, hex: [], nos: [], litres: 0, wall: false }; out.push(x); }
+      x.hex.push(r.hex); x.nos.push(r.no); x.litres += r.litres;
+    });
+    out.forEach(function (x) { x.needText = PL.fmtVol(x.litres, list.unit); x.buyText = PL.fmtBuy(x.litres, list.unit); });
+    return out;
+  };
+
   /* ------------------------------------------------------------------ words */
   function up(v, step) { return Math.ceil(v / step - 1e-6) * step; }
   function trim(v, d) { return String(+v.toFixed(d)); }

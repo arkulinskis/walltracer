@@ -46,6 +46,11 @@
           <anvil-component type="RepeatingPanel" name="starters_panel" prop:item_template="WallTracer.Items.Starter" prop:role='["st-starters"]'></anvil-component>
       </div>
 
+      <div anvil:name="shared_part">
+        <div class="st-sec"><h2>Shared with you</h2></div>
+        <anvil-component type="RepeatingPanel" name="shared_panel" prop:item_template="WallTracer.Items.SharedRow" prop:role='["wl-rows"]'></anvil-component>
+      </div>
+
       <div anvil:name="device_part">
         <div class="st-sec">
           <h2>On this device</h2>

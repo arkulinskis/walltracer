@@ -26,6 +26,15 @@ class PaintRow(PaintRowTemplate):
         d_skip.textContent = "Paint it" if r["skip"] else "Leave it bare"
         state.set_attr(self.skip, "aria-label", "%s: colour %d" % (d_skip.textContent, r["no"]))
 
+        self.done.visible = not r["skip"]
+        self.row.classes["wl-painted"] = r["done"]
+        d["done_text"].textContent = "Finished ✓" if r["done"] else "Mark finished"
+        state.set_attr(self.done, "aria-pressed", "true" if r["done"] else "false")
+        state.set_attr(self.done, "aria-label", "Colour %d is finished" % r["no"])
+
+    def done_click(self, event):
+        self.item["host"].set_done(self.item["hex"], not self.item["done"])
+
     def look_click(self, event):
         self.item["host"].look_at(self.item["hex"])
 

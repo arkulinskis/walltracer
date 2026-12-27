@@ -1,0 +1,25 @@
+<anvil-form layout="WallTracer.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap wl-page">
+      <div class="ed-top">
+        <a class="ui-btn ghost icon" anvil:name="back_link" href="#studio" aria-label="Back to the wall photo"><i class="ic ic-back" aria-hidden="true"></i></a>
+        <div class="fl-head"><h1>Client previews</h1><p class="muted small">Your design on a photo of their wall, for a yes before you paint</p></div>
+      </div>
+      <div class="ui-empty" anvil:name="problem"><i class="ic ic-info" aria-hidden="true"></i><h2>This page can't be shown</h2><p anvil:dom-node="problem_text"></p><a class="ui-btn" href="#studio">Back to the studio</a></div>
+      <div anvil:name="body">
+        <section class="wl-two" anvil:name="new_part">
+          <div anvil:dom-node="compare"></div>
+          <div><h2>Send this preview</h2>
+            <label class="ui-field"><span>A note for your client <em>(optional)</em></span><textarea rows="4" maxlength="600" anvil:dom-node="note" placeholder="Matt wall paint, two days of work, colours can still change."></textarea></label>
+            <anvil-component type="Button" name="make_button" prop:text="Make the private link" prop:role='["btn", "btn-primary", "ic-link"]'></anvil-component>
+            <p class="small muted">Anyone with the link sees these two pictures, the title, the size and your note, and can approve or ask for a change without an account. Ask before you send a photo of somebody's home to others. This version can't be changed later; a new one gets its own link.</p>
+            <p class="small muted" anvil:name="nameless">Your name isn't shown, because your profile has none. <a href="#profile">Add it</a> if you like.</p></div>
+        </section>
+        <section class="wl-start" anvil:name="start_part"><p>Put the design on a photo of the wall first, then press <b>Send to a client</b> there.</p><a class="ui-btn primary" anvil:name="photo_link" href="#studio"><i class="ic ic-camera" aria-hidden="true"></i>Open the wall photo</a></section>
+        <section class="wl-sec" anvil:name="list_part"><h2>Versions you sent</h2>
+          <anvil-component type="RepeatingPanel" name="list_panel" prop:item_template="WallTracer.Items.PreviewRow" prop:role='["wl-rows"]'></anvil-component>
+          <p class="small muted"><span anvil:dom-node="used"></span> No emails are sent: look here for the answer.</p></section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

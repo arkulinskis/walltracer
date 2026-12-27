@@ -29,7 +29,7 @@
 
   UI.page('edit', { title: 'Adjust' }, function (view, ctx) {
     var id = ctx.args[0], P = null, S = null, img = null, saveT = null, drawT = null, cache = {}, alive = true, pending = null;
-    var inRoom = false, roomEl = null, room3d = null, roomT = null;   // the 3D room (wt-nd.js) with the picture as it is now
+    var inRoom = false, roomEl = null, room3d = null, roomT = null, sizeT = null;   // the 3D room (wt-nd.js) with the picture as it is now
     view.innerHTML = '<div class="ui-wrap"><div class="ui-skel" style="height:520px"></div></div>';
     if (!id) { UI.go('studio'); return Promise.resolve(); }
 
@@ -52,7 +52,8 @@
         way('mockup', 'camera', 'See it on my wall', 'Pin it on a photo of your own wall') + way('paint', 'palette', 'Paint list', 'Which colours, how much of each, what to buy') +
         '<h3>No headset? Other ways onto the wall</h3>' + way('project', 'sun', 'Projector or tablet', 'Drag the corners until it sits straight, or trace over a bright tablet') +
         way('print', 'print', 'Print at real size', 'Sheets to tape together, or a grid to chalk') +
-        (WT.lapse && WT.lapse.can({ w: P.w, h: P.h, settings: S, done: P.done }) ? '<h3>To show around</h3><button type="button" class="ed-way" data-lapse>' + UI.icon('play') + '<span><b>Time-lapse</b><small>Watch your finished squares appear, and save it as a video</small></span>' + UI.icon('arrow') + '</button>' : '') + '</div></div>' +
+        '<h3>More than one day, or more than one painter</h3>' + way('hold', 'target', 'Marks and second painter', P.hold && P.hold.marks && P.hold.marks.length ? UI.plural(P.hold.marks.length, 'mark') + ' on your wall bring the picture back to its place' : 'Four bits of tape bring the picture back to its exact place') + way('ladder', 'layers', 'Ladder zones', 'What you reach from where, with few ladder moves') +
+        (WT.lapse && WT.lapse.can({ w: P.w, h: P.h, settings: S, done: P.done, minutes: P.minutes }) ? '<h3>To show around</h3><button type="button" class="ed-way" data-lapse>' + UI.icon('play') + '<span><b>Time-lapse</b><small>Your progress and your photos as a short video</small></span>' + UI.icon('arrow') + '</button>' : '') + '</div></div>' +
         '<div class="ed-panel">' +
         '<div class="ui-card"><h3>' + UI.icon('sparkle') + 'Look</h3><div class="ed-looks">' + WT.LOOKS.map(function (l) {
           return '<button data-look="' + l.key + '" class="' + (l.key === S.look ? 'on' : '') + '"><canvas data-lookcv="' + l.key + '" width="120" height="120"></canvas>' + esc(l.label) + '</button>';
@@ -80,7 +81,7 @@
         '<div class="ui-field"><span>Height</span><div class="h" data-height></div></div>' +
         '<div class="ui-seg" style="margin-bottom:4px">' + ['cm', 'in'].map(function (u) { return '<button data-unit="' + u + '" class="' + (S.unit === u ? 'on' : '') + '">' + u + '</button>'; }).join('') + '</div></div>' +
         '<div class="ed-presets">' + [30, 60, 100, 150, 240].map(function (c) { return '<button class="wt-chip" data-preset="' + c + '">' + esc(WT.fmtLen(c, S.unit)) + '</button>'; }).join('') + '</div>' +
-        '<div class="ed-scale" data-scale></div><p class="small muted" style="margin:8px 0 0">It shows at exactly this size on your wall. You can still resize it in the headset with the right stick.</p></div>' +
+        '<div class="ed-scale" data-scale></div><p class="small muted" style="margin:8px 0 0">It shows at exactly this size on your wall. You can still resize it in the headset with the right stick.</p>' + bendHtml() + '</div>' +
 
         '<div class="ui-card"><h3>' + UI.icon('grid') + 'Tracing helpers</h3>' +
         '<div class="ed-checks"><label class="ui-check"><input type="checkbox" data-set="grid"' + (S.grid ? ' checked' : '') + '> Grid, so you can trace one square at a time and tick it off</label></div>' +
@@ -105,6 +106,21 @@
       schedule(0);
     }
 
+    /* A corner, a column or a slope (WT.bend): "Flat wall" shows nothing more. */
+    function bendHtml() {
+      var b = WT.bend.shape(S.bend) || { kind: '' }, u = S.unit, z = WT.sizeCm({ w: P.w, h: P.h, settings: S }), f = function (cm) { return WT.plan.len(cm, u); };
+      return '<label class="ui-field wl-bend"><span>Shape of the wall</span><select data-bend="kind">' + WT.bend.KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === b.kind ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select></label>' +
+        (!b.kind ? '' : '<div class="wl-bends">' + (b.kind === 'column' ? '<label class="ui-field"><span>Way round it (' + u + ')</span><input type="number" min="1" step="any" data-bend="round" value="' + (u === 'in' ? Math.round(b.round / 2.54 * 10) / 10 : b.round) + '"></label>' :
+          '<label class="ui-field"><span>' + (b.kind === 'corner' ? 'Corner, % from the left' : 'Slope begins, % from below') + '</span><input type="number" min="0" max="100" step="1" data-bend="at" value="' + b.at + '"></label>' +
+          '<label class="ui-field"><span>Turns by (degrees)</span><input type="number" min="-150" max="150" step="1" data-bend="angle" value="' + b.angle + '"></label>') + '</div>' +
+          '<p class="small muted" data-bendsay>' + esc(WT.bend.say(b, z.w, z.h, f)) + (b.kind === 'corner' ? ' 90 is an inside corner, -90 goes round an outside one.' : b.kind === 'slope' ? ' 45 leans towards you, like under a roof.' : '') + ' The headset folds the picture there; on paper it is a dashed line.</p>');
+    }
+    function setBend(k, v) {
+      var b = Object.assign({}, WT.bend.shape(S.bend) || {});
+      if (k === 'kind') b = v ? { kind: v, at: 50, angle: v === 'slope' ? 45 : 90, round: 120 } : {}; else if (!isFinite(v)) return; else b[k] = k === 'round' && S.unit === 'in' ? v * 2.54 : v;
+      set('bend', b.kind ? WT.bend.shape(b) : {}, true); var again = view.querySelector('[data-bend="' + k + '"]'); if (again) again.focus({ preventScroll: true });
+    }
+
     function way(page, icon, title, text) {
       return '<a class="ed-way" href="#' + page + '/' + esc(P.id) + '" data-go="' + page + '/' + esc(P.id) + '">' + UI.icon(icon) + '<span><b>' + title + '</b><small>' + text + '</small></span>' + UI.icon('arrow') + '</a>';
     }
@@ -120,7 +136,7 @@
       stage.insertBefore(roomEl, stage.firstChild);
       if (room3d) { room3d.set(roomScene()); return; }
       room3d = WT.room.mount(roomEl, roomScene(), { view: 'door', onmove: function (x, y, done) {
-        S.room = Object.assign({}, S.room, { x: x, y: y }); room3d.set(Object.assign({}, room3d.scene(), { room: Object.assign({}, room3d.scene().room, { x: x, y: y }) })); if (done) save();
+        S.room = Object.assign({}, S.room, { x: x, y: y }); room3d.set(Object.assign({}, room3d.scene(), { room: Object.assign({}, room3d.scene().room, { x: x, y: y }) })); if (done) save({ settings: { room: S.room } });
       } });
     }
     function hideRoom() { clearTimeout(roomT); if (room3d) room3d.dispose(); room3d = null; if (roomEl) roomEl.remove(); roomEl = null; }
@@ -156,6 +172,7 @@
       g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
       g.globalAlpha = S.opacity; g.drawImage(art, X, Y, aw, ah); g.globalAlpha = 1;
       WT.drawOverlay(g, X, Y, aw, ah, { w: P.w, h: P.h, settings: S }, { grid: S.grid, labels: S.labels, marks: S.marks, done: P.done || [] });
+      WT.bend.draw(g, X, Y, aw, ah, { w: P.w, h: P.h, settings: S });
       stage.style.background = S.wall;
       if (busy) busy.hidden = true;
     }
@@ -181,18 +198,22 @@
       var saved = view.querySelector('[data-saved]');
       if (saved) saved.textContent = 'Saving…';
       clearTimeout(saveT);
-      pending = Object.assign(pending || {}, patch || { settings: S });
+      // only what changed: another open page (or the headset) may have changed the rest
+      var had = pending && pending.settings; pending = Object.assign(pending || {}, patch); if (had && patch.settings) pending.settings = Object.assign({}, had, patch.settings);
       saveT = setTimeout(function () {
         var send = pending; pending = null; saveT = null;
         WT.store.update(P.id, send).then(function (np) {
           if (np && np.updated) P.updated = np.updated;
           var el = view.querySelector('[data-saved]'); if (el) el.textContent = 'Saved';
-        }, function (e) { var el = view.querySelector('[data-saved]'); if (el) el.textContent = ''; UI.toast(e.message, 'error'); });
+        }, function (e) {   // keep what was not saved: it goes along with the next change, or when you leave the page
+          var el = view.querySelector('[data-saved]'); if (el) el.textContent = 'Not saved'; UI.toast(e.message, 'error');
+          var st = Object.assign({}, send.settings, pending && pending.settings), k = Object.keys(st).length; pending = Object.assign({}, send, pending); if (k) pending.settings = st;
+        });
       }, quick ? 0 : 600);
     }
     function set(k, v, relayout) {
-      S[k] = v;
-      save();
+      S[k] = v; var one = {}; one[k] = v;
+      save({ settings: one });
       if (relayout) { var y = window.scrollY; layout(); window.scrollTo(0, y); return; }
       sizeInfo(); schedule();
     }
@@ -207,13 +228,14 @@
         if (k === 'contrast' || k === 'brightness' || k === 'detail') { clearTimeout(t._lt); t._lt = setTimeout(drawLookThumbs, 400); }
       } else if (t.matches('[data-width]')) {
         var n = parseFloat(t.value);
-        if (n > 0) { S.width_cm = Math.max(5, Math.min(1000, S.unit === 'in' ? n * 2.54 : n)); save(); sizeInfo(); }
+        if (n > 0) { S.width_cm = Math.max(5, Math.min(1000, S.unit === 'in' ? n * 2.54 : n)); save({ settings: { width_cm: S.width_cm } }); sizeInfo(); var bs = view.querySelector('[data-bendsay]'); if (bs) { clearTimeout(sizeT); sizeT = setTimeout(function () { schedule(0); }, 300); } }
       } else if (t.matches('[data-notes]')) {
         P.notes = t.value; save({ notes: t.value });
       }
     });
     view.addEventListener('change', function (e) {
       var t = e.target, k = t.getAttribute('data-set');
+      if (t.matches('[data-bend]')) { setBend(t.getAttribute('data-bend'), t.tagName === 'SELECT' ? t.value : parseFloat(t.value)); return; }
       if (k && t.type === 'checkbox') set(k, t.checked, ['grid', 'marks', 'halo', 'smooth'].indexOf(k) >= 0);
       else if (k && t.tagName === 'SELECT') set(k, k === 'blink' ? parseInt(t.value, 10) : t.value);
       else if (t.matches('[data-title]')) {
@@ -231,7 +253,7 @@
       if ((b = e.target.closest('[data-color]'))) { set('color', b.getAttribute('data-color'), true); return; }
       if ((b = e.target.closest('[data-wall]'))) { set('wall', b.getAttribute('data-wall'), true); return; }
       if ((b = e.target.closest('[data-trace]'))) { set('trace', b.getAttribute('data-trace'), true); return; }
-      if (e.target.closest('[data-lapse]')) { WT.lapse.open({ id: P.id, title: P.title, w: P.w, h: P.h, source: P.source, settings: S, done: P.done }, img); return; }
+      if (e.target.closest('[data-lapse]')) { WT.lapse.open({ id: P.id, title: P.title, w: P.w, h: P.h, source: P.source, settings: S, done: P.done, traced: P.traced }, img); return; }
       if (e.target.closest('[data-svg]')) {
         try { WT.vector.download(img, S, P.title); UI.toast('SVG saved to your downloads', 'ok'); } catch (err) { UI.toast('That SVG could not be made: ' + err.message, 'error'); }
         return;
@@ -254,10 +276,11 @@
     window.addEventListener('resize', onResize);
 
     var ready = WT.store.get(id).then(function (p) {
+      if (p.crew) { UI.go('hold', id); return null; }   // a second painter traces; the look and the size belong to the owner
       P = p; S = WT.settings(p.settings);
       document.title = p.title + ' · ' + UI.config.name;
       return WT.loadImage(p.image);
-    }).then(function (im) { img = im; layout(); render(); });
+    }).then(function (im) { if (!im) return; img = im; layout(); render(); });
     return {
       ready: ready,
       destroy: function () {

@@ -6,7 +6,7 @@
 <div class="lp-cta" anvil:name="guest_cta"><a class="ui-btn primary lg" href="#studio">Try it now, no account <i class="ic ic-arrow" aria-hidden="true"></i></a><a class="ui-btn lg" href="#auth/signup">Sign up free</a></div><div class="lp-cta" anvil:name="member_cta"><a class="ui-btn primary lg" href="#studio">Open your studio <i class="ic ic-arrow" aria-hidden="true"></i></a></div></div></div>
 <anvil-component type="WallTracer.Components.RoomScene" name="scene"></anvil-component>
 <div class="lp-under"><div class="lp-ex"><h2>See it at true size before you paint</h2>
-<p class="muted">These murals are examples. Change the size, step back to the door, sit down, switch on the lamp.</p>
+<p class="muted">These murals are examples. Change the size, step back to the door, switch on the lamp, or stop for the night and see how the picture finds its place again.</p>
 <div class="ui-row" role="group" aria-label="Example"><button type="button" class="wt-chip" data-example="hills" anvil:on-dom:click="self.example_click">Evening hills</button><button type="button" class="wt-chip" data-example="rainbow" anvil:on-dom:click="self.example_click">Nursery rainbow</button><button type="button" class="wt-chip" data-example="leaf" anvil:on-dom:click="self.example_click">Monstera leaf</button></div>
 <label class="lp-width"><span>Width</span><input class="ui-range" type="range" min="40" max="380" step="5" value="240" anvil:dom-node="width" anvil:on-dom:input="self.width_slide" anvil:on-dom:change="self.width_end"><output anvil:dom-node="size"></output></label>
 <button type="button" class="ui-btn primary" anvil:on-dom:click="self.own_click"><i class="ic ic-upload" aria-hidden="true"></i>Hang your own picture here</button>
@@ -30,12 +30,13 @@
 </div></section>
 <section class="lp-section"><div class="ui-wrap"><div class="lp-head left"><h2>Made for real walls and real pencils</h2></div>
 <dl class="lp-does"><div><dt>Six looks</dt><dd>Clean lines, smooth photo outlines, colour shapes, paint by number tones, silhouettes, or the photo itself. Save the lines as an SVG.</dd></div>
-<div><dt>Paint list</dt><dd>Every colour in the picture with its area, how much paint it takes for your coats, and which can to buy.</dd></div>
+<div><dt>Paint list</dt><dd>Every colour with its area, the paint it takes for your coats, and a shopping list. Then show only one colour on the wall and paint that.</dd></div>
 <div><dt>One square at a time</dt><dd>Put a grid over it, light up a single square, tick it off and move on. Your progress is kept.</dd></div>
-<div><dt>Come back tomorrow</dt><dd>Mark the corner crosses on the wall once. Line the picture up with them next time and carry on.</dd></div>
+<div><dt>Come back tomorrow</dt><dd>Touch a few small marks on the wall before you stop. Touch them again tomorrow and the picture is back in its place, also on another painter's headset.</dd></div>
 <div><dt>Stencils and lettering</dt><dd>Botanicals, animals, patterns and murals for children, or a name or a quote in eight fonts.</dd></div>
 <div><dt>Practice room</dt><dd>No headset yet? Place, lock and trace on a wall in your browser first.</dd></div>
-<div><dt>Share a look</dt><dd>Send one picture as a link, so a client or your family can stand in the room too. Turn it off whenever you like.</dd></div>
+<div><dt>A yes before you paint</dt><dd>Put the design on a photo of the client's wall and send a private link. They see before and after, and approve or ask for a change.</dd></div>
+<div><dt>Corners, columns, ladders</dt><dd>Fold the picture round a corner, and plan the high parts so the ladder moves as little as possible.</dd></div>
 </dl>
 </div></section>
 <section class="lp-section" anvil:name="show_section"><div class="ui-wrap"><div class="lp-head"><h2>Fresh from the showcase</h2>
@@ -51,13 +52,17 @@
 </details>
 <details><summary>Do I need to install anything?</summary><p>No. Open this site in the Meta Quest Browser, sign in and press Trace. Prepare your pictures on any computer or phone first.</p>
 </details>
-<details><summary>How accurate is it?</summary><p>The size is what you type. How still it sits depends on how well the headset sees the room: on a well lit wall with a few things in view it stays within millimetres, on a bare or dark wall it can drift. Mark the corner crosses first, then you can always check it and line it up again.</p>
+<details><summary>How accurate is it?</summary><p>The size is what you type. How still it sits depends on how well the headset sees the room: on a well lit wall with a few things in view it stays within millimetres, on a bare or dark wall it can drift. Save a few marks on the wall first: when you touch them again, WallTracer tells you in millimetres how well it fits, and which mark has moved.</p>
 </details>
 <details><summary>Will the picture stay still when I put the controllers down?</summary><p>Yes. Locking pins it to the room, with a spatial anchor when the headset supports it, and hand tracking takes over.</p>
 </details>
+<details><summary>Is a headset cheaper than a projector?</summary><p>It depends on how many walls you paint. <a href="#cost">Compare them with your own numbers</a>; sometimes the projector wins, and WallTracer works with both.</p>
+</details>
+<details><summary>Is it safe to use on a ladder?</summary><p>No. Never wear a headset on a ladder, a scaffold or stairs. Trace what you reach from the floor, and do the high parts with a projector, printed sheets or a grid.</p>
+</details>
 <details><summary>Is it free?</summary><p>Tracing is free in every mode, with or without an account. With an account your projects are saved and waiting in your headset.</p>
 </details>
-<details><summary>Who can see my pictures?</summary><p>Only you. A picture is seen by others only if you make a link to it, which you can turn off, or share a photo in the Showcase, where a moderator looks at it first.</p>
+<details><summary>Who can see my pictures?</summary><p>Only you. A picture is seen by others only if you make a link to it, invite a second painter or send a client preview, all of which you can end, or share a photo in the Showcase, where a moderator looks at it first.</p>
 </details>
 </div>
 </div>

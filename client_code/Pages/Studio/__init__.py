@@ -15,7 +15,8 @@ def first_file(files):
 class Studio(StudioTemplate):
     """#studio (home): your tracing projects (in the account, or in this browser for visitors: WT.store), new from a
     picture / the library / lettering, drop a picture anywhere on the page, move this browser's projects into the
-    account. Cards are Items/ProjectCard (item = {p, device, host}); their More menu is Dialogs/ProjectMenu. On top the newest
+    account. Walls other painters handed over to you are Items/SharedRow.
+    Cards are Items/ProjectCard (item = {p, device, host}); their More menu is Dialogs/ProjectMenu. On top the newest
     project hangs in the 3D room (Components/RoomScene); without projects a labelled example hangs there."""
 
     def __init__(self, args=(), **properties):
@@ -58,6 +59,9 @@ class Studio(StudioTemplate):
         self.projects_panel.visible = bool(projects)
         self.empty_box.visible = not projects
         self.starters_panel.items = [{"s": s, "host": self} for s in starters]
+        shared = d.get("shared") or []
+        self.shared_part.visible = bool(shared)
+        self.shared_panel.items = shared
         device = d.get("device") or []
         self.device_part.visible = bool(device)
         self.device_panel.items = [{"p": p, "device": True, "host": self} for p in device]
@@ -124,7 +128,7 @@ class Studio(StudioTemplate):
             if wt.store("duplicate", p["id"]) is not None:
                 state.toast("Copied", "ok")
                 self.load()
-        elif action in ("room", "paint"):
+        elif action in ("room", "paint", "hold"):
             router.go(action, p["id"])
         elif action == "link":
             alert(ShareLink(project_id=p["id"]), buttons=[], role="app-dialog", dismissible=True)

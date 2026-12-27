@@ -5,7 +5,7 @@ from ... import state, wt
 
 
 class ProjectMenu(ProjectMenuTemplate):
-    """A project's More menu in the studio. Closes with the chosen action: "room", "paint", "link", "done", "share", "dup" or "del"
+    """A project's More menu in the studio. Closes with the chosen action: "room", "paint", "hold", "link", "done", "share", "dup" or "del"
     (Pages/Studio.more does it)."""
 
     def __init__(self, project, **properties):
@@ -31,6 +31,10 @@ class ProjectMenu(ProjectMenuTemplate):
     @handle("paint_button", "click")
     def paint_button_click(self, **event_args):
         self._close("paint")
+
+    @handle("hold_button", "click")
+    def hold_button_click(self, **event_args):
+        self._close("hold")
 
     @handle("link_button", "click")
     def link_button_click(self, **event_args):
