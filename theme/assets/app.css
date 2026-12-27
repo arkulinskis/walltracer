@@ -254,7 +254,7 @@ html.ui-modal-open { overflow: hidden; }
 /* main + footer */
 .ui-shell { min-height: 100vh; display: flex; flex-direction: column; }
 .ui-main { flex: 1; }
-.ui-shell.no-chrome .ui-header, .ui-shell.no-chrome .ui-footer, .ui-shell.no-chrome .ui-tabbar { display: none; }
+.ui-shell.no-chrome .ui-header, .ui-shell.no-chrome .ui-footer, .ui-shell.no-chrome .ui-tabbar { display: none !important; }
 .ui-footer { border-top: 1px solid var(--c-line); background: var(--c-surface); }
 .ui-footer-in { max-width: var(--maxw); margin: 0 auto; padding: 32px 24px 40px; display: grid; grid-template-columns: 1fr auto; gap: 18px 24px; align-items: start; }
 .ui-footer-brand p { margin: 8px 0 0; }
@@ -738,7 +738,7 @@ html.ui-modal-open { overflow: hidden; }
 .anvil-role-sh-stars.anvil-role-faint { color: var(--c-faint); letter-spacing: 0; }
 .lp-signup { margin: 14px 0 0; }
 @media (max-width: 720px) { .anvil-role-sh-shelf > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } }
-.ui-empty .ui-btn .ic { color: inherit; width: 18px; height: 18px; margin: 0; }
+.mk-empty .ui-btn .ui-ic, .ui-empty .ui-btn .ic { color: inherit; width: 18px; height: 18px; margin: 0; }
 .ui-empty > .ic { width: 34px; height: 34px; color: var(--c-faint); margin-bottom: 8px; }
 
 /* ---- reading pages, dialogs, profile, admin (component version) */
@@ -989,7 +989,7 @@ anvil-dropzone { display: contents; }
 .mk-stage img[data-photo] { display: block; width: 100%; height: auto; max-height: 72vh; object-fit: contain; pointer-events: none; }
 .mk-empty { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 48px 20px; border: 2px dashed var(--c-line); border-radius: var(--radius);
   background: var(--c-surface); cursor: pointer; color: var(--c-muted); }
-.mk-empty .ui-ic { width: 36px; height: 36px; color: var(--c-brand); }
+.mk-empty > .ui-ic { width: 36px; height: 36px; color: var(--c-brand); }
 .mk-empty b { font: 650 1.2rem/1.2 var(--font-display); color: var(--c-ink); }
 .mk-empty span:not(.ui-btn) { max-width: 36ch; font-size: .9rem; }
 .mk-empty:hover { border-color: var(--c-brand); }
