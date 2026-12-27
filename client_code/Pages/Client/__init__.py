@@ -61,7 +61,7 @@ class Client(ClientTemplate):
 
     # ---- Items/PreviewRow calls these
     def copy_link(self, x):
-        wt.copy(self.url(x), "Link copied. Send it to your client.")
+        wt.copy(self.url(x), "Link copied. Send it to your client.", True)
 
     def close(self, x):
         if confirm("The link stops working at once. The picture and the answer stay in this list.", title="Close version %d?" % x["version"],

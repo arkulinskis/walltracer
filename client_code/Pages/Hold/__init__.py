@@ -130,7 +130,7 @@ class Hold(HoldTemplate):
         self.copy_seat(r["seat"])
 
     def copy_seat(self, seat):
-        wt.copy(str(window.location.origin) + str(window.location.pathname) + router.href("join", seat["token"]), "Link copied. Send it to the painter.")
+        wt.copy(str(window.location.origin) + str(window.location.pathname) + router.href("join", seat["token"]), "Link copied. Send it to the painter.", True)
 
     def end_seat(self, seat):
         joined = seat["status"] == "joined"

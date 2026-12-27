@@ -145,12 +145,15 @@ def mark(form, attr, value):
     anvil.js.call(MARK, anvil.js.get_dom_node(form), attr, str(value))
 
 
-def copy(text, done):
-    """Text to the clipboard, with a toast either way."""
+def copy(text, done, show=False):
+    """Text to the clipboard, with a toast either way. show=True: the text is nowhere on the page, so a refusal shows it in a box."""
     try:
         window.navigator.clipboard.writeText(text)
         state.toast(done, "ok")
     except Exception:   # no permission, or an old browser
+        if show:
+            window.prompt("Copy this link:", text)
+            return
         state.toast("Your browser did not allow copying. Select the text and copy it by hand.", "error")
 
 

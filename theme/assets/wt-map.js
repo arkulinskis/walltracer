@@ -145,11 +145,11 @@
   /* ------------------------------------------------------------------ before and after */
   MP.compare = function (el, before, after, title) {
     el.innerHTML = '<div class="wl-cmp"><img alt="' + esc('The wall with the design: ' + (title || '')) + '" src="' + esc(after) + '"><img class="b" alt="The wall as it is now" src="' + esc(before) + '"><i aria-hidden="true"></i></div>' +
-      '<label class="wl-cmpr"><span>Now</span><input class="ui-range" type="range" min="0" max="100" value="35" aria-label="How much of the wall as it is now you see"><span>With the design</span></label>';
+      '<label class="wl-cmpr"><span>Now</span><input class="ui-range" type="range" min="0" max="100" value="65" aria-label="How much of the design you see"><span>With the design</span></label>';
     var box = el.firstChild, r = el.querySelector('input'), on = false;
-    function set(v) { box.style.setProperty('--wl-at', (100 - v) + '%'); }
+    function set(v) { box.style.setProperty('--wl-at', v + '%'); }
     r.value = 65; set(65); r.addEventListener('input', function () { set(+r.value); });
-    function from(e) { var b = box.getBoundingClientRect(); r.value = 100 - Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100)); set(+r.value); }
+    function from(e) { var b = box.getBoundingClientRect(); r.value = Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100)); set(+r.value); }
     box.addEventListener('pointerdown', function (e) { on = true; try { box.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } from(e); });
     box.addEventListener('pointermove', function (e) { if (on) from(e); });
     box.addEventListener('pointerup', function () { on = false; }); box.addEventListener('pointercancel', function () { on = false; });
